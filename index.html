@@ -3,878 +3,1495 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kicks ACO — CSV Bot Guide</title>
+<title>Kicks ACO — Member Guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg-page: #0c0d10;
-    --bg-card: #15161a;
-    --bg-card-hover: #1a1b20;
-    --bg-inset: #0f1013;
-    --bg-code: #1a1c22;
-    --border: #2a2c34;
-    --border-subtle: #1f2028;
-    --text-primary: #eaecf0;
-    --text-secondary: #9ca3af;
-    --text-muted: #6b7280;
-    --accent: #6366f1;
-    --accent-glow: rgba(99,102,241,0.15);
-    --green: #34d399;
-    --green-bg: rgba(52,211,153,0.08);
-    --green-border: rgba(52,211,153,0.2);
-    --red: #f87171;
-    --red-bg: rgba(248,113,113,0.08);
-    --red-border: rgba(248,113,113,0.2);
-    --yellow: #fbbf24;
-    --yellow-bg: rgba(251,191,36,0.08);
-    --yellow-border: rgba(251,191,36,0.2);
-    --orange: #fb923c;
-    --cyan: #22d3ee;
-    --pink: #f472b6;
-  }
+:root {
+  --bg: #060608;
+  --surface: #0d0d12;
+  --card: #111118;
+  --card2: #16161f;
+  --border: rgba(255,255,255,0.06);
+  --border-hover: rgba(255,255,255,0.12);
+  --txt: #f0f0f8;
+  --muted: #6b6b80;
+  --muted2: #9090a8;
+  --accent: #6c63ff;
+  --accent-glow: rgba(108,99,255,0.35);
+  --accent2: #ff4f6e;
+  --accent3: #00e5c0;
+  --gold: #f5c542;
+  --green: #00e676;
+  --orange: #ff9533;
+  --font: 'Space Grotesk', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --r: 10px;
+  --r2: 16px;
+  --ease: cubic-bezier(.16,1,.3,1);
+}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{
+  background:var(--bg);
+  color:var(--txt);
+  font-family:var(--font);
+  font-size:15px;
+  line-height:1.7;
+  overflow-x:hidden;
+}
+::selection{background:rgba(108,99,255,.35);color:#fff}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
 
-  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+/* ─── GRAIN ─── */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:999;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");
+  opacity:.4;
+}
 
-  body {
-    background: var(--bg-page);
-    color: var(--text-primary);
-    font-family: 'Outfit', sans-serif;
-    line-height: 1.65;
-    -webkit-font-smoothing: antialiased;
-  }
+/* ─── AMBIENT ORBS ─── */
+.orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;opacity:.18;}
+.orb1{width:600px;height:600px;background:radial-gradient(circle,#6c63ff,transparent 70%);top:-200px;left:-200px;}
+.orb2{width:500px;height:500px;background:radial-gradient(circle,#ff4f6e,transparent 70%);bottom:-100px;right:-100px;}
+.orb3{width:400px;height:400px;background:radial-gradient(circle,#00e5c0,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);}
 
-  /* ── GRAIN OVERLAY ── */
-  body::before {
-    content: '';
-    position: fixed; inset: 0; z-index: 9999;
-    pointer-events: none;
-    opacity: 0.025;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
+/* ─── LAYOUT ─── */
+.shell{display:flex;min-height:100vh;position:relative;z-index:1;}
 
-  /* ── STICKY NAV ── */
-  .nav {
-    position: sticky; top: 0; z-index: 100;
-    background: rgba(12,13,16,0.85);
-    backdrop-filter: blur(16px);
-    border-bottom: 1px solid var(--border-subtle);
-    padding: 0 24px;
-  }
+/* ─── SIDEBAR ─── */
+.sidebar{
+  width:252px;min-width:252px;
+  background:rgba(13,13,18,0.95);
+  backdrop-filter:blur(20px);
+  border-right:1px solid var(--border);
+  position:sticky;top:0;height:100vh;
+  overflow-y:auto;overflow-x:hidden;
+  display:flex;flex-direction:column;
+  padding:0 0 24px;flex-shrink:0;
+}
+.sidebar::-webkit-scrollbar{width:3px}
 
-  .nav-inner {
-    max-width: 900px; margin: 0 auto;
-    display: flex; align-items: center; gap: 24px;
-    height: 56px; overflow-x: auto;
-  }
+.sb-logo{
+  padding:22px 20px 20px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:8px;
+  display:flex;align-items:center;gap:10px;
+}
+.sb-logo-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+  box-shadow:0 0 20px var(--accent-glow);
+}
+.sb-logo-text{font-weight:700;font-size:15px;letter-spacing:-.3px;}
+.sb-logo-ver{font-size:10px;color:var(--muted);font-family:var(--mono);}
 
-  .nav-brand {
-    font-weight: 700; font-size: 15px; white-space: nowrap;
-    color: var(--accent); letter-spacing: -0.3px; flex-shrink: 0;
-  }
+.sb-section{padding:16px 12px 4px;}
+.sb-label{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:1.8px;
+  text-transform:uppercase;color:var(--muted);padding:0 8px 8px;
+}
+.sb-link{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 10px;border-radius:8px;
+  color:var(--muted2);font-size:13px;font-weight:500;
+  text-decoration:none;cursor:pointer;
+  transition:all .18s ease;white-space:nowrap;
+}
+.sb-link:hover{background:rgba(255,255,255,.04);color:var(--txt);}
+.sb-link.active{background:rgba(108,99,255,.15);color:#a89fff;}
+.sb-link-icon{font-size:13px;width:18px;text-align:center;flex-shrink:0;}
 
-  .nav-links { display: flex; gap: 4px; flex-shrink: 0; }
+/* ─── TOPBAR (mobile) ─── */
+.topbar{
+  display:none;position:sticky;top:0;z-index:100;
+  background:rgba(6,6,8,.9);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:12px 18px;
+  align-items:center;justify-content:space-between;
+}
+.topbar-logo{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;}
+.burger{background:none;border:1px solid var(--border);border-radius:7px;padding:6px 9px;color:var(--txt);cursor:pointer;font-size:16px;}
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:98;}
 
-  .nav-links a {
-    color: var(--text-muted); text-decoration: none; font-size: 13px;
-    font-weight: 500; padding: 6px 10px; border-radius: 6px;
-    transition: all 0.2s; white-space: nowrap;
-  }
-  .nav-links a:hover { color: var(--text-primary); background: var(--bg-card); }
+/* ─── MAIN ─── */
+.main{flex:1;min-width:0;max-width:860px;padding:0 52px 100px;}
 
-  /* ── HERO ── */
-  .hero {
-    max-width: 900px; margin: 0 auto;
-    padding: 72px 24px 48px;
-    text-align: center;
-    position: relative;
-  }
+/* ─── HERO ─── */
+.hero{padding:70px 0 56px;position:relative;}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.25);
+  border-radius:100px;padding:5px 14px 5px 8px;
+  font-size:11.5px;font-family:var(--mono);color:#a89fff;
+  margin-bottom:24px;
+  animation:slideDown .7s var(--ease) both;
+}
+.hero-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.hero h1{
+  font-size:clamp(38px,5.5vw,62px);font-weight:700;
+  letter-spacing:-2px;line-height:1.02;
+  margin-bottom:20px;
+  animation:slideDown .7s .08s var(--ease) both;
+}
+.hero h1 em{
+  font-style:normal;
+  background:linear-gradient(135deg,#6c63ff 0%,#ff4f6e 50%,#00e5c0 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-sub{
+  font-size:16px;color:var(--muted2);max-width:500px;line-height:1.65;
+  animation:slideDown .7s .16s var(--ease) both;
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
 
-  .hero::before {
-    content: '';
-    position: absolute; top: -60px; left: 50%; transform: translateX(-50%);
-    width: 500px; height: 500px;
-    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
-    pointer-events: none;
-  }
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;animation:slideDown .7s .24s var(--ease) both;}
+.chip{
+  padding:5px 13px;border-radius:100px;
+  font-size:12px;font-family:var(--mono);font-weight:500;
+  border:1px solid;
+}
+.chip-p{background:rgba(108,99,255,.1);border-color:rgba(108,99,255,.3);color:#a89fff;}
+.chip-r{background:rgba(255,79,110,.1);border-color:rgba(255,79,110,.3);color:#ff8fa3;}
+.chip-t{background:rgba(0,229,192,.08);border-color:rgba(0,229,192,.25);color:#7efff0;}
 
-  .hero-badge {
-    display: inline-block;
-    padding: 4px 14px; border-radius: 100px;
-    background: var(--accent-glow); border: 1px solid rgba(99,102,241,0.25);
-    font-size: 12px; font-weight: 600; color: var(--accent);
-    letter-spacing: 0.5px; text-transform: uppercase;
-    margin-bottom: 20px;
-  }
+/* ─── SECTION ─── */
+.section{margin-bottom:80px;opacity:0;transform:translateY(28px);transition:opacity .6s var(--ease),transform .6s var(--ease);}
+.section.in{opacity:1;transform:none;}
 
-  .hero h1 {
-    font-size: clamp(32px, 5vw, 52px);
-    font-weight: 800; letter-spacing: -1.5px;
-    line-height: 1.1; margin-bottom: 16px;
-  }
+.section-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:32px;padding-bottom:20px;border-bottom:1px solid var(--border);}
+.section-ico{
+  width:46px;height:46px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;
+}
+.si-p{background:rgba(108,99,255,.12);}
+.si-r{background:rgba(255,79,110,.12);}
+.si-t{background:rgba(0,229,192,.1);}
+.si-g{background:rgba(0,230,118,.1);}
+.si-o{background:rgba(255,149,51,.12);}
+.si-y{background:rgba(245,197,66,.1);}
 
-  .hero h1 span { color: var(--accent); }
+.section-title{font-size:24px;font-weight:700;letter-spacing:-.5px;}
+.section-slug{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:3px;}
 
-  .hero p {
-    font-size: 17px; color: var(--text-secondary);
-    max-width: 560px; margin: 0 auto; line-height: 1.6;
-  }
+h2.h2{font-size:17px;font-weight:600;letter-spacing:-.3px;margin:36px 0 14px;}
+p{color:var(--muted2);margin-bottom:14px;font-size:14.5px;}
+strong{color:var(--txt);font-weight:600;}
+code{font-family:var(--mono);font-size:12.5px;background:rgba(255,255,255,.06);border:1px solid var(--border-hover);padding:1px 7px;border-radius:5px;color:#d0caff;}
 
-  /* ── MAIN CONTENT ── */
-  .content { max-width: 900px; margin: 0 auto; padding: 0 24px 80px; }
+/* ─── CARDS ─── */
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r2);padding:20px 22px;margin-bottom:14px;
+  transition:border-color .2s,transform .2s,box-shadow .2s;
+}
+.card:hover{border-color:var(--border-hover);transform:translateY(-2px);box-shadow:0 12px 40px rgba(0,0,0,.4);}
+.card-title{font-size:14.5px;font-weight:600;margin-bottom:7px;display:flex;align-items:center;gap:8px;}
 
-  /* ── SECTION ── */
-  .section { margin-bottom: 56px; }
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+@media(max-width:650px){.grid2,.grid3{grid-template-columns:1fr;}}
 
-  .section-label {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-size: 11px; font-weight: 600; text-transform: uppercase;
-    letter-spacing: 1.2px; color: var(--text-muted);
-    margin-bottom: 12px;
-  }
+/* ─── STEPS ─── */
+.steps{display:flex;flex-direction:column;}
+.step{display:grid;grid-template-columns:38px 1fr;gap:0 16px;position:relative;}
+.step:not(:last-child)::before{
+  content:'';position:absolute;
+  left:18px;top:38px;bottom:0;
+  width:1.5px;background:linear-gradient(to bottom,rgba(108,99,255,.4),transparent);
+}
+.step-n{
+  width:38px;height:38px;border-radius:50%;
+  background:rgba(108,99,255,.1);border:1.5px solid rgba(108,99,255,.4);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:12.5px;color:#a89fff;
+  flex-shrink:0;position:relative;z-index:1;
+}
+.step-b{padding:6px 0 30px;}
+.step-b strong{display:block;font-size:14.5px;font-weight:600;margin-bottom:5px;}
+.step-b p{margin:0;font-size:13.5px;}
 
-  .section-label .dot {
-    width: 6px; height: 6px; border-radius: 50%;
-    background: var(--accent);
-  }
+/* ─── CALLOUT ─── */
+.callout{
+  border-radius:var(--r);padding:13px 16px;margin:14px 0;
+  display:flex;gap:11px;align-items:flex-start;
+  font-size:13.5px;line-height:1.6;
+}
+.callout-ico{font-size:16px;flex-shrink:0;margin-top:1px;}
+.callout p{margin:0;}
+.co-warn{background:rgba(255,149,51,.07);border:1px solid rgba(255,149,51,.2);}
+.co-warn p{color:#ffbb7a;}
+.co-info{background:rgba(108,99,255,.07);border:1px solid rgba(108,99,255,.2);}
+.co-info p{color:#c0b8ff;}
+.co-ok{background:rgba(0,230,118,.06);border:1px solid rgba(0,230,118,.16);}
+.co-ok p{color:#7effc0;}
+.co-err{background:rgba(255,79,110,.07);border:1px solid rgba(255,79,110,.18);}
+.co-err p{color:#ffaabc;}
 
-  .section h2 {
-    font-size: 26px; font-weight: 700; letter-spacing: -0.5px;
-    margin-bottom: 20px;
-  }
+/* ─── TABLE ─── */
+.tbl{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
+.tbl th{font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:9px 14px;border-bottom:1px solid var(--border);text-align:left;}
+.tbl td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--muted2);vertical-align:top;}
+.tbl tr:hover td{background:rgba(255,255,255,.018);}
+.tbl td:first-child{color:var(--txt);font-weight:500;font-family:var(--mono);font-size:12.5px;}
 
-  /* ── CARDS ── */
-  .card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 28px;
-    margin-bottom: 16px;
-    transition: border-color 0.3s;
-  }
-  .card:hover { border-color: #3a3c48; }
+/* ─── CODE BLOCK ─── */
+.cb{
+  background:#080810;border:1px solid var(--border);
+  border-radius:var(--r);padding:16px 20px;
+  font-family:var(--mono);font-size:12.5px;line-height:1.9;
+  overflow-x:auto;margin:12px 0;
+}
+.cb .ok{color:var(--green);}
+.cb .er{color:var(--accent2);}
+.cb .k{color:#a89fff;}
+.cb .v{color:var(--accent3);}
+.cb .cm{color:var(--muted);}
 
-  .card h3 {
-    font-size: 18px; font-weight: 700; margin-bottom: 14px;
-    display: flex; align-items: center; gap: 10px;
-  }
+/* ─── TABS ─── */
+.tabs{display:flex;gap:4px;margin-bottom:18px;flex-wrap:wrap;}
+.tab-btn{
+  padding:7px 18px;border-radius:8px;border:1px solid var(--border);
+  background:var(--card);color:var(--muted2);cursor:pointer;
+  font-size:13px;font-family:var(--font);font-weight:600;
+  transition:all .18s ease;
+}
+.tab-btn:hover{border-color:var(--border-hover);color:var(--txt);}
+.tab-btn.on{background:rgba(108,99,255,.15);border-color:rgba(108,99,255,.4);color:#a89fff;}
+.tab-panel{display:none;}
+.tab-panel.on{display:block;}
 
-  .card h3 .icon {
-    width: 32px; height: 32px; border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 16px; flex-shrink: 0;
-  }
+/* ─── DIVIDER ─── */
+.div{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:36px 0;}
 
-  .icon-blue { background: var(--accent-glow); }
-  .icon-green { background: var(--green-bg); }
-  .icon-orange { background: var(--yellow-bg); }
-  .icon-pink { background: rgba(244,114,182,0.1); }
+/* ─── BADGE ─── */
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:100px;font-size:11px;font-family:var(--mono);font-weight:500;}
+.b-p{background:rgba(108,99,255,.14);color:#c0b8ff;}
+.b-g{background:rgba(0,230,118,.1);color:#7effc0;}
+.b-r{background:rgba(255,79,110,.12);color:#ffaabc;}
+.b-y{background:rgba(245,197,66,.12);color:#f5e08a;}
 
-  .card p, .card li { color: var(--text-secondary); font-size: 15px; }
+/* ═══════════════════════════════════════════
+   DISCORD MOCK UI
+═══════════════════════════════════════════ */
+.discord-mock{
+  background:#1e1f22;border:1px solid rgba(255,255,255,.08);
+  border-radius:14px;overflow:hidden;margin:20px 0;
+  box-shadow:0 24px 80px rgba(0,0,0,.6);
+}
+.dm-titlebar{
+  background:#1e1f22;border-bottom:1px solid rgba(255,255,255,.06);
+  padding:10px 16px;display:flex;align-items:center;gap:10px;
+}
+.dm-titlebar-dots{display:flex;gap:6px;}
+.dm-dot{width:11px;height:11px;border-radius:50%;}
+.dm-dot-r{background:#ff5f57;}
+.dm-dot-y{background:#febc2e;}
+.dm-dot-g{background:#28c840;}
+.dm-titlebar-name{
+  font-size:13px;font-weight:600;color:#e0e0e8;
+  margin-left:8px;display:flex;align-items:center;gap:8px;
+}
+.dm-avatar{
+  width:20px;height:20px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:11px;
+}
 
-  /* ── FLOW STEPS ── */
-  .steps { counter-reset: step; }
+.dm-body{padding:16px 16px 20px;display:flex;flex-direction:column;gap:16px;background:#313338;}
 
-  .step {
-    display: flex; gap: 16px;
-    padding-bottom: 24px;
-    position: relative;
-  }
+/* message bubble */
+.dm-msg{display:flex;gap:10px;align-items:flex-start;}
+.dm-msg-av{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.av-bot{background:linear-gradient(135deg,#5865f2,#3d45c4);}
+.av-user{background:linear-gradient(135deg,#4e545c,#36393f);}
+.dm-msg-inner{}
+.dm-msg-name{font-size:13px;font-weight:600;color:#e0e0e8;margin-bottom:3px;display:flex;align-items:center;gap:6px;}
+.bot-tag{background:#5865f2;color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;letter-spacing:.5px;}
+.dm-msg-text{font-size:13.5px;color:#dcddde;line-height:1.6;font-family:'Whitney','Helvetica Neue',Helvetica,Arial,sans-serif;}
+.dm-msg-text code{background:rgba(0,0,0,.3);border:none;color:#b9befe;padding:0 5px;}
 
-  .step:last-child { padding-bottom: 0; }
+/* embed */
+.dc-embed{
+  background:#2b2d31;border-left:4px solid;
+  border-radius:0 8px 8px 0;padding:14px 16px;
+  margin-top:6px;max-width:480px;
+  font-size:13.5px;
+}
+.dc-embed-title{font-weight:700;font-size:14px;color:#e0e0e8;margin-bottom:6px;}
+.dc-embed-desc{color:#b5bac1;font-size:13.5px;line-height:1.55;}
+.dc-embed-field{margin-top:10px;}
+.dc-embed-field-name{font-size:12px;font-weight:700;color:#e0e0e8;margin-bottom:2px;}
+.dc-embed-field-val{font-size:13px;color:#b5bac1;line-height:1.5;}
+.dc-embed-footer{font-size:11px;color:#87898c;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.06);}
+.dc-embed-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
 
-  .step::before {
-    content: '';
-    position: absolute;
-    left: 17px; top: 40px; bottom: 0;
-    width: 2px;
-    background: var(--border);
-  }
-  .step:last-child::before { display: none; }
+/* buttons */
+.dc-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.dc-btn{
+  padding:7px 16px;border-radius:5px;border:none;cursor:pointer;
+  font-size:13px;font-weight:600;font-family:var(--font);
+  transition:all .15s ease;position:relative;overflow:hidden;
+}
+.dc-btn::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.1);opacity:0;transition:opacity .15s;}
+.dc-btn:hover::after{opacity:1;}
+.dc-btn:active{transform:scale(.96);}
+.dc-btn-green{background:#248046;color:#fff;}
+.dc-btn-red{background:#da373c;color:#fff;}
+.dc-btn-blue{background:#5865f2;color:#fff;}
+.dc-btn-grey{background:#4e505880;color:#dcddde;border:1px solid rgba(255,255,255,.08);}
+.dc-btn-sec{background:rgba(78,80,88,.4);color:#dcddde;border:1px solid rgba(255,255,255,.08);}
+.dc-btn-disabled{background:#4e5058;color:#82848f;cursor:not-allowed;opacity:.6;}
+.dc-btn-sm{padding:5px 12px;font-size:12px;}
 
-  .step-num {
-    counter-increment: step;
-    width: 36px; height: 36px; border-radius: 10px;
-    background: var(--accent); color: #fff;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px; font-weight: 700; flex-shrink: 0;
-    position: relative; z-index: 1;
-  }
-  .step-num::after { content: counter(step); }
+/* select menu mock */
+.dc-select{
+  background:#1e1f22;border:1px solid rgba(255,255,255,.1);
+  border-radius:5px;padding:10px 14px;
+  display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;color:#dcddde;font-size:13.5px;
+  max-width:340px;margin-top:8px;
+  transition:border-color .15s;
+}
+.dc-select:hover{border-color:rgba(88,101,242,.6);}
+.dc-select-arrow{color:#72767d;font-size:12px;}
 
-  .step-body { flex: 1; padding-top: 6px; }
-  .step-body strong { color: var(--text-primary); }
-  .step-body .hint {
-    display: block; font-size: 13px; color: var(--text-muted); margin-top: 3px;
-  }
+/* ephemeral label */
+.ephemeral{
+  font-size:11px;color:#72767d;margin-top:4px;
+  display:flex;align-items:center;gap:4px;
+}
 
-  /* ── MOCK BUTTONS ── */
-  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-  .btn-mock {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 5px 14px; border-radius: 4px;
-    font-size: 13px; font-weight: 500; font-family: 'Outfit', sans-serif;
-    border: none;
-  }
-  .btn-gray { background: #4f545c; color: #fff; }
-  .btn-blue { background: var(--accent); color: #fff; }
-  .btn-green-btn { background: #2d7d46; color: #fff; }
+/* typing indicator */
+.typing-dots{display:inline-flex;gap:3px;align-items:center;padding:4px 0;}
+.typing-dots span{
+  width:6px;height:6px;border-radius:50%;background:#72767d;
+  animation:typingBounce 1.2s infinite;
+}
+.typing-dots span:nth-child(2){animation-delay:.2s;}
+.typing-dots span:nth-child(3){animation-delay:.4s;}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
 
-  /* ── CODE ── */
-  code {
-    font-family: 'IBM Plex Mono', monospace;
-    background: var(--bg-code); padding: 2px 7px; border-radius: 4px;
-    font-size: 13px; color: var(--text-primary);
-    border: 1px solid var(--border-subtle);
-  }
+/* ─── TUTORIAL STEPPER ─── */
+.tutorial{
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:var(--r2);overflow:hidden;margin:20px 0;
+}
+.tutorial-header{
+  padding:14px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.tutorial-title{font-size:13px;font-weight:600;color:var(--muted2);display:flex;align-items:center;gap:8px;}
+.tutorial-badge{font-family:var(--mono);font-size:10px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:5px;padding:2px 8px;}
+.tutorial-nav{display:flex;gap:6px;align-items:center;}
+.tnav-btn{
+  background:rgba(255,255,255,.05);border:1px solid var(--border);
+  border-radius:6px;padding:4px 12px;
+  font-size:12px;font-weight:600;color:var(--muted2);cursor:pointer;
+  transition:all .15s;
+}
+.tnav-btn:hover:not(:disabled){background:rgba(255,255,255,.09);color:var(--txt);}
+.tnav-btn:disabled{opacity:.3;cursor:not-allowed;}
+.tnav-step{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:40px;text-align:center;}
+.tutorial-body{padding:20px;}
+.tutorial-step{display:none;}
+.tutorial-step.active{display:block;}
+.tutorial-desc{
+  font-size:13px;color:var(--muted2);background:rgba(255,255,255,.03);
+  border:1px solid var(--border);border-radius:8px;padding:10px 14px;
+  margin-bottom:14px;line-height:1.6;
+}
+.tutorial-desc strong{color:var(--txt);}
+.tutorial-progress{
+  height:2px;background:var(--border);
+  position:relative;margin-top:14px;
+}
+.tutorial-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width .4s var(--ease);}
 
-  .code-block {
-    font-family: 'IBM Plex Mono', monospace;
-    background: var(--bg-inset); border: 1px solid var(--border);
-    border-radius: 8px; padding: 14px 16px;
-    font-size: 13px; line-height: 1.6; color: var(--text-secondary);
-    margin: 10px 0; white-space: pre-wrap; overflow-x: auto;
-  }
+/* ─── APP CARDS ─── */
+.app-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r2);padding:18px 20px;
+  display:flex;align-items:center;gap:14px;
+  text-decoration:none;transition:all .2s ease;
+}
+.app-card:hover{border-color:rgba(108,99,255,.35);transform:translateY(-2px);box-shadow:0 10px 36px rgba(0,0,0,.4);}
+.app-icon{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.app-card .app-name{font-weight:600;font-size:14.5px;color:var(--txt);margin-bottom:2px;}
+.app-card .app-sub{font-size:12.5px;color:var(--muted);}
+.app-card .app-url{font-family:var(--mono);font-size:11px;color:var(--accent);margin-top:6px;word-break:break-all;}
 
-  /* ── PILLS ── */
-  .pill {
-    display: inline-block; padding: 2px 9px; border-radius: 6px;
-    font-size: 12px; font-weight: 600;
-  }
-  .pill-pass { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
-  .pill-fail { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+/* ─── FAQ ─── */
+.faq{border:1px solid var(--border);border-radius:var(--r);margin-bottom:8px;overflow:hidden;}
+.faq-q{
+  padding:14px 18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--card);font-size:14px;font-weight:500;color:var(--txt);
+  transition:background .15s;user-select:none;
+}
+.faq-q:hover{background:var(--card2);}
+.faq-arr{font-size:11px;color:var(--muted);transition:transform .25s var(--ease);flex-shrink:0;}
+.faq.open .faq-arr{transform:rotate(90deg);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s var(--ease);}
+.faq.open .faq-a{max-height:500px;}
+.faq-a-inner{padding:14px 18px;font-size:13.5px;color:var(--muted2);line-height:1.7;border-top:1px solid var(--border);}
 
-  /* ── CALLOUTS ── */
-  .callout {
-    border-radius: 8px; padding: 14px 16px;
-    margin: 12px 0; font-size: 14px; line-height: 1.55;
-    display: flex; gap: 10px; align-items: flex-start;
-  }
-  .callout .callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+/* ─── ROLE MENTION ─── */
+.rm{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(88,101,242,.2);border-radius:4px;
+  padding:0 5px;font-family:var(--mono);font-size:12.5px;color:#8a9eff;font-weight:600;
+}
 
-  .callout-warn {
-    background: var(--yellow-bg); border: 1px solid var(--yellow-border); color: var(--yellow);
-  }
-  .callout-error {
-    background: var(--red-bg); border: 1px solid var(--red-border); color: var(--red);
-  }
-  .callout-tip {
-    background: var(--green-bg); border: 1px solid var(--green-border); color: var(--green);
-  }
-
-  /* ── TABLE ── */
-  .table-wrap {
-    overflow-x: auto; margin: 12px 0;
-    border: 1px solid var(--border); border-radius: 8px;
-  }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th {
-    text-align: left; padding: 10px 14px;
-    background: var(--bg-inset); color: var(--text-muted);
-    font-weight: 600; font-size: 11px; text-transform: uppercase;
-    letter-spacing: 0.6px; border-bottom: 1px solid var(--border);
-  }
-  td {
-    padding: 10px 14px; border-bottom: 1px solid var(--border-subtle);
-    color: var(--text-secondary);
-  }
-  tr:last-child td { border-bottom: none; }
-
-  /* ── DIVIDER ── */
-  .divider { height: 1px; background: var(--border); margin: 20px 0; }
-
-  /* ── COLUMN GUIDE ENTRIES ── */
-  .col-entry { margin-bottom: 16px; }
-  .col-entry:last-child { margin-bottom: 0; }
-  .col-name { font-weight: 600; color: var(--text-primary); font-size: 15px; margin-bottom: 3px; }
-  .col-desc { color: var(--text-secondary); font-size: 14px; margin-bottom: 4px; }
-  .col-examples { display: flex; flex-wrap: wrap; gap: 5px; }
-
-  /* ── SLOTS GRID ── */
-  .slots-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 10px; margin: 12px 0;
-  }
-  .slot-card {
-    background: var(--bg-inset); border: 1px solid var(--border);
-    border-radius: 8px; padding: 14px 16px;
-  }
-  .slot-card .slot-cat {
-    font-size: 15px; font-weight: 600; margin-bottom: 4px;
-    display: flex; align-items: center; gap: 6px;
-  }
-  .slot-card .slot-types { font-size: 13px; color: var(--text-muted); }
-
-  /* ── COMMANDS LIST ── */
-  .cmd-row {
-    display: flex; gap: 12px; align-items: baseline;
-    padding: 8px 0; border-bottom: 1px solid var(--border-subtle);
-  }
-  .cmd-row:last-child { border-bottom: none; }
-  .cmd-row code { flex-shrink: 0; }
-  .cmd-row span { color: var(--text-secondary); font-size: 14px; }
-
-  /* ── FOOTER ── */
-  .site-footer {
-    max-width: 900px; margin: 0 auto;
-    padding: 24px 24px 48px; text-align: center;
-    border-top: 1px solid var(--border-subtle);
-    font-size: 13px; color: var(--text-muted);
-  }
-
-  /* ── ANIMATIONS ── */
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .section { animation: fadeUp 0.5s ease both; }
-  .section:nth-child(2) { animation-delay: 0.05s; }
-  .section:nth-child(3) { animation-delay: 0.1s; }
-  .section:nth-child(4) { animation-delay: 0.15s; }
-
-  /* ── RESPONSIVE ── */
-  @media (max-width: 640px) {
-    .nav-inner { gap: 12px; }
-    .nav-links a { font-size: 12px; padding: 5px 7px; }
-    .hero { padding: 48px 20px 32px; }
-    .content { padding: 0 16px 60px; }
-    .card { padding: 20px; }
-    .slots-grid { grid-template-columns: 1fr; }
-  }
+/* ─── MOBILE ─── */
+@media(max-width:820px){
+  .topbar{display:flex;}
+  .sidebar{position:fixed;left:-260px;top:0;z-index:99;transition:left .3s var(--ease);}
+  .sidebar.open{left:0;}
+  .sb-overlay.open{display:block;}
+  .main{padding:60px 20px 80px;}
+  .hero{padding:48px 0 40px;}
+}
 </style>
 </head>
 <body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
 
-<!-- ═══ NAV ═══ -->
-<nav class="nav">
-  <div class="nav-inner">
-    <div class="nav-brand">KICKS ACO</div>
-    <div class="nav-links">
-      <a href="#how-to-use">How to Use</a>
-      <a href="#differences">Key Differences</a>
-      <a href="#hidden">Hidden</a>
-      <a href="#cyber">Cyber</a>
-      <a href="#stellar">Stellar</a>
-      <a href="#cards">Card Rules</a>
-      <a href="#commands">Commands</a>
-    </div>
-  </div>
-</nav>
+<div class="topbar" id="topbar">
+  <div class="topbar-logo"><div class="sb-logo-icon" style="width:28px;height:28px;font-size:13px;border-radius:7px;">👟</div>Kicks ACO</div>
+  <button class="burger" onclick="toggleSB()">☰</button>
+</div>
+<div class="sb-overlay" id="sbo" onclick="toggleSB()"></div>
 
-<!-- ═══ HERO ═══ -->
-<header class="hero">
-  <div class="hero-badge">v6 — Current Version</div>
-  <h1>CSV <span>Submission</span> Bot Guide</h1>
-  <p>Everything you need to know about managing your CSV library, filling out templates, and opting into drops.</p>
-</header>
-
-<!-- ═══ CONTENT ═══ -->
-<main class="content">
-
-  <!-- ── WHAT IS IT ── -->
-  <div class="section">
-    <div class="section-label"><span class="dot"></span> Overview</div>
-    <h2>What is the CSV Bot?</h2>
-    <div class="card">
-      <p>The CSV bot manages your <strong>CSV library</strong> — a set of profile files the bot stores for you. When a drop is announced, you click <strong>Opt In</strong> and the bot automatically sends your stored CSV(s) to staff. No manual uploading each time.</p>
-      <br>
-      <p>There are <strong>three CSV formats</strong>: 🕵️ Hidden · ⚡ Cyber · 🌟 Stellar — each with different rules. The bot gives you the correct template automatically.</p>
-    </div>
-    <div class="callout callout-warn">
-      <span class="callout-icon">⚠️</span>
-      <span>The <code>!csv</code> command <strong>only works in the bot's DMs</strong>. DM <strong>@Kicks CSV Check</strong> directly to get started. Do not use it in server channels.</span>
-    </div>
+<div class="shell">
+<!-- ══════ SIDEBAR ══════ -->
+<aside class="sidebar" id="sb">
+  <div class="sb-logo">
+    <div class="sb-logo-icon">👟</div>
+    <div><div class="sb-logo-text">Kicks ACO</div><div class="sb-logo-ver">Member Guide v2025</div></div>
   </div>
 
-  <!-- ── HOW TO USE ── -->
-  <div class="section" id="how-to-use">
-    <div class="section-label"><span class="dot"></span> Getting Started</div>
-    <h2>How to Use the CSV Bot</h2>
-    <div class="card">
-      <p style="color:var(--text-muted);margin-bottom:20px;">Everything happens in the bot's DMs. DM <strong style="color:var(--text-primary);">@Kicks CSV Check</strong> and type <code>!csv</code> to begin.</p>
+  <div class="sb-section">
+    <div class="sb-label">Overview</div>
+    <a class="sb-link" href="#start"><span class="sb-link-icon">🚀</span>Getting Started</a>
+    <a class="sb-link" href="#glossary"><span class="sb-link-icon">📖</span>Glossary</a>
+  </div>
+  <div class="sb-section">
+    <div class="sb-label">CSV Submissions</div>
+    <a class="sb-link" href="#csv-what"><span class="sb-link-icon">📄</span>What is a CSV?</a>
+    <a class="sb-link" href="#csv-formats"><span class="sb-link-icon">🗂️</span>Format Guides</a>
+    <a class="sb-link" href="#mobile"><span class="sb-link-icon">📱</span>Mobile Submission</a>
+    <a class="sb-link" href="#submit-flow"><span class="sb-link-icon">⬆️</span>Submitting & Opting In</a>
+  </div>
+  <div class="sb-section">
+    <div class="sb-label">Jig Bot</div>
+    <a class="sb-link" href="#jig-what"><span class="sb-link-icon">🔀</span>What is Jigging?</a>
+    <a class="sb-link" href="#jig-license"><span class="sb-link-icon">🔑</span>Getting a License</a>
+    <a class="sb-link" href="#jig-use"><span class="sb-link-icon">⚙️</span>Using the Jig Bot</a>
+  </div>
+  <div class="sb-section">
+    <div class="sb-label">Invoices</div>
+    <a class="sb-link" href="#invoices"><span class="sb-link-icon">💳</span>Paying Invoices</a>
+  </div>
+  <div class="sb-section">
+    <div class="sb-label">Support</div>
+    <a class="sb-link" href="#faq"><span class="sb-link-icon">❓</span>FAQ</a>
+  </div>
+</aside>
 
-      <div class="steps">
-        <div class="step">
-          <div class="step-num"></div>
-          <div class="step-body">
-            <strong>DM @Kicks CSV Check and type <code>!csv</code></strong>
-            <span class="hint">The bot replies with a guide selector in your DMs.</span>
+<!-- ══════ MAIN ══════ -->
+<main class="main">
+
+<!-- ─── HERO ─── -->
+<div class="hero">
+  <div class="hero-eyebrow"><div class="hero-dot"></div>UPDATED 2025 · FULL GUIDE</div>
+  <h1>Kicks ACO<br><em>Member Guide</em></h1>
+  <p class="hero-sub">Everything from filling your first CSV to jigging profiles, opting into drops, and paying invoices — with interactive tutorials.</p>
+  <div class="hero-chips">
+    <span class="chip chip-p">🕵️ Hidden CSV</span>
+    <span class="chip chip-r">⚡ Cyber CSV</span>
+    <span class="chip chip-t">🌟 Stellar CSV</span>
+    <span class="chip chip-p">🔀 Jig Bot</span>
+    <span class="chip chip-t">💳 PAS Invoices</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     GETTING STARTED
+═══════════════════════════════════════════ -->
+<section class="section" id="start">
+  <div class="section-head">
+    <div class="section-ico si-p">🚀</div>
+    <div><div class="section-title">Getting Started</div><div class="section-slug">// what-is-kicks-aco</div></div>
+  </div>
+
+  <p>Kicks ACO (<strong>Auto Checkout Operation</strong>) is a UK-based group that runs bots to purchase limited-release products — sneakers, Pokémon cards, fashion drops — at retail price. You supply <strong>profiles</strong> (name, address, card details in a CSV file). The bot uses them to check out on your behalf.</p>
+
+  <h2 class="h2">The Full Flow</h2>
+  <div class="steps">
+    <div class="step"><div class="step-n">1</div><div class="step-b"><strong>Staff announces a drop</strong><p>A drop embed appears in the server with an <strong>Opt In ✅</strong> button, deadline, and required CSV format.</p></div></div>
+    <div class="step"><div class="step-n">2</div><div class="step-b"><strong>Upload your CSV via DM</strong><p>DM the submission bot. It validates your CSV and stores it in your personal library across 10 slots.</p></div></div>
+    <div class="step"><div class="step-n">3</div><div class="step-b"><strong>Click Opt In</strong><p>The bot automatically copies your stored CSV to staff. You're registered for the drop.</p></div></div>
+    <div class="step"><div class="step-n">4</div><div class="step-b"><strong>Bot runs</strong><p>Staff load your profiles and the bot attempts checkout when the drop goes live.</p></div></div>
+    <div class="step"><div class="step-n">5</div><div class="step-b"><strong>Invoice & payment</strong><p>If successful, you receive a PAS invoice DM. Pay before the deadline and you're done. 🎉</p></div></div>
+  </div>
+
+  <div class="callout co-info"><div class="callout-ico">💡</div><p>You don't need your own bot. Kicks ACO provides the infrastructure. You only need properly formatted profile CSVs.</p></div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     GLOSSARY
+═══════════════════════════════════════════ -->
+<section class="section" id="glossary">
+  <div class="section-head">
+    <div class="section-ico si-t">📖</div>
+    <div><div class="section-title">Glossary</div><div class="section-slug">// key-terms</div></div>
+  </div>
+  <table class="tbl">
+    <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>ACO</td><td>Auto Checkout Operation — bot-powered bulk purchasing.</td></tr>
+      <tr><td>Profile</td><td>One row in a CSV = one set of name, address, card. One checkout attempt.</td></tr>
+      <tr><td>CSV</td><td>Comma-Separated Values — a spreadsheet format bots read.</td></tr>
+      <tr><td>Jig</td><td>Mutating profile data slightly so each row looks unique to fraud detection.</td></tr>
+      <tr><td>PAS</td><td>Profit After Sale — the % of resale profit paid to Kicks ACO after a successful checkout.</td></tr>
+      <tr><td>Hidden</td><td>Bot format. camelCase columns. Country: <code>GB</code>. Year: <code>YYYY</code>.</td></tr>
+      <tr><td>Stellar</td><td>Bot format. UPPER_CASE columns. Country: <code>GB</code>. Year: <code>YY</code> ⚠️</td></tr>
+      <tr><td>Cyber</td><td>Bot format. Space columns. Country: <code>United Kingdom</code>. Year: <code>YYYY</code>.</td></tr>
+      <tr><td>Opt In</td><td>Clicking the drop button to register your CSV for a drop.</td></tr>
+      <tr><td>Loading</td><td>Staff importing your profiles into the bot before launch.</td></tr>
+      <tr><td>License Key</td><td>A <code>KACO-XXXXX-…</code> key that unlocks the Jig Bot.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     WHAT IS A CSV
+═══════════════════════════════════════════ -->
+<section class="section" id="csv-what">
+  <div class="section-head">
+    <div class="section-ico si-y">📄</div>
+    <div><div class="section-title">What is a CSV?</div><div class="section-slug">// csv-basics</div></div>
+  </div>
+  <p>A CSV file is a spreadsheet saved as plain text. Each row = one profile. Bots read these rows to know who to check out as. You fill in the template, save as <code>.csv</code>, and upload via DM.</p>
+
+  <div class="callout co-warn"><div class="callout-ico">⚠️</div><p>Never share your CSV with anyone other than Kicks ACO staff. Only upload via DM to the official bot — never in server channels.</p></div>
+
+  <h2 class="h2">The Three Formats</h2>
+  <div class="grid3">
+    <div class="card"><div class="card-title">🕵️ Hidden</div><p style="font-size:13px;">camelCase columns. <strong>Country: <code>GB</code></strong>. <strong>Year: <code>YYYY</code></strong>.</p></div>
+    <div class="card"><div class="card-title">⚡ Cyber</div><p style="font-size:13px;">Space columns. <strong>Country: <code>United Kingdom</code></strong>. <strong>Year: <code>YYYY</code></strong>. Phone: local only.</p></div>
+    <div class="card"><div class="card-title">🌟 Stellar</div><p style="font-size:13px;">UPPER_CASE columns. <strong>Country: <code>GB</code></strong>. <strong>Year: <code>YY</code> ⚠️</strong> (2-digit!)</p></div>
+  </div>
+  <div class="callout co-err"><div class="callout-ico">🚨</div><p><strong>Stellar year is 2-digit!</strong> Write <code>27</code> not <code>2027</code>. This is the single most common validation error across all formats.</p></div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     FORMAT GUIDES
+═══════════════════════════════════════════ -->
+<section class="section" id="csv-formats">
+  <div class="section-head">
+    <div class="section-ico si-p">🗂️</div>
+    <div><div class="section-title">CSV Format Guides</div><div class="section-slug">// field-by-field</div></div>
+  </div>
+  <p>Select your format. Always download the template from the bot — do not rename or reorder columns.</p>
+
+  <div class="tabs">
+    <button class="tab-btn on" onclick="tab('fmt','hidden',this)">🕵️ Hidden</button>
+    <button class="tab-btn" onclick="tab('fmt','cyber',this)">⚡ Cyber</button>
+    <button class="tab-btn" onclick="tab('fmt','stellar',this)">🌟 Stellar</button>
+  </div>
+
+  <!-- HIDDEN -->
+  <div class="tab-panel on" id="fmt-hidden">
+    <div class="callout co-info"><div class="callout-ico">ℹ️</div><p>Country = <code>GB</code> · Year = <code>YYYY</code> (4-digit) · Month = <code>MM</code> with leading zero · <code>shippingEmail</code> and <code>accountEmail</code> are optional.</p></div>
+    <table class="tbl">
+      <thead><tr><th>Column</th><th>What to enter</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>profileName</td><td>Discord username + numbers for uniqueness.</td><td>MemberOne1</td></tr>
+        <tr><td>billingEmail</td><td>Valid unique email. Required.</td><td>demo1@example.com</td></tr>
+        <tr><td>shippingEmail</td><td>Optional — leave blank.</td><td>(blank)</td></tr>
+        <tr><td>accountEmail</td><td>Optional — leave blank.</td><td>(blank)</td></tr>
+        <tr><td>billingPhone / shippingPhone</td><td>Full format OK. Min 7 digits.</td><td>07700900000</td></tr>
+        <tr><td>billingCountry / shippingCountry</td><td>Must be exactly <code>GB</code>. Case-sensitive.</td><td>GB</td></tr>
+        <tr><td>billingLine1 / shippingLine1</td><td>House number and street.</td><td>10 Example Road</td></tr>
+        <tr><td>billingPostCode / shippingPostCode</td><td>Full UK postcode.</td><td>EC1A 1BB</td></tr>
+        <tr><td>billingCity / shippingCity</td><td>Town or city.</td><td>London</td></tr>
+        <tr><td>cardType</td><td>Exact capitalisation only.</td><td>Visa · MasterCard · Amex</td></tr>
+        <tr><td>cardNumber</td><td>13–19 digits, no spaces. Amex = 15.</td><td>4000 0000 0000 0000 → 4000000000000000</td></tr>
+        <tr><td>cardExpMonth</td><td>MM with leading zero.</td><td>01 · 06 · 12</td></tr>
+        <tr><td>cardExpYear</td><td>YYYY — 4 digits.</td><td>2027</td></tr>
+        <tr><td>cardCvv</td><td>3 digits (Amex: 4).</td><td>000</td></tr>
+        <tr><td>sameBillingAndShippingAddress</td><td>TRUE = shipping copies billing. FALSE = fill both.</td><td>TRUE</td></tr>
+        <tr><td>onlyCheckoutOnce</td><td>TRUE or FALSE.</td><td>TRUE</td></tr>
+      </tbody>
+    </table>
+    <div class="cb">
+<span class="cm">// Hidden — most common errors</span>
+<span class="er">✗</span> <span class="k">billingCountry</span>: <span class="v">"United Kingdom"</span>  <span class="cm">// must be "GB"</span>
+<span class="er">✗</span> <span class="k">cardExpYear</span>:    <span class="v">"27"</span>              <span class="cm">// must be 4-digit "2027"</span>
+<span class="er">✗</span> <span class="k">cardExpMonth</span>:   <span class="v">"6"</span>               <span class="cm">// needs leading zero "06"</span>
+<span class="er">✗</span> <span class="k">cardType</span>:       <span class="v">"VISA"</span>            <span class="cm">// must be "Visa"</span>
+<span class="ok">✓</span> <span class="k">billingCountry</span>: <span class="v">"GB"</span>
+<span class="ok">✓</span> <span class="k">cardExpYear</span>:    <span class="v">"2027"</span>
+<span class="ok">✓</span> <span class="k">cardExpMonth</span>:   <span class="v">"06"</span>
+<span class="ok">✓</span> <span class="k">cardType</span>:       <span class="v">"Visa"</span>
+    </div>
+  </div>
+
+  <!-- CYBER -->
+  <div class="tab-panel" id="fmt-cyber">
+    <div class="callout co-info"><div class="callout-ico">ℹ️</div><p>Country = <code>United Kingdom</code> (full words) · Year = <code>YYYY</code> · Phone = local only, no <code>+</code> · Address Line 2 is required.</p></div>
+    <table class="tbl">
+      <thead><tr><th>Column</th><th>What to enter</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>Profile Name</td><td>Discord username + numbers.</td><td>MemberOne1</td></tr>
+        <tr><td>Email</td><td>Unique valid email.</td><td>demo1@example.com</td></tr>
+        <tr><td>Phone</td><td>Local format only — no + or country code.</td><td>07700900000</td></tr>
+        <tr><td>Delivery Address 1</td><td>House number and street.</td><td>10 Example Road</td></tr>
+        <tr><td>Delivery Address 2</td><td>Required (used for jigs). Never blank.</td><td>Flat A</td></tr>
+        <tr><td>Delivery City</td><td>Town or city.</td><td>London</td></tr>
+        <tr><td>Delivery ZIP</td><td>Full postcode.</td><td>EC1A 1BB</td></tr>
+        <tr><td>Delivery Country</td><td>Must be exactly <code>United Kingdom</code>.</td><td>United Kingdom</td></tr>
+        <tr><td>Delivery State</td><td>County or region.</td><td>Greater London</td></tr>
+        <tr><td>Card Exp Month</td><td>MM with leading zero.</td><td>06</td></tr>
+        <tr><td>Card Exp Year</td><td>YYYY — 4 digits.</td><td>2027</td></tr>
+        <tr><td>Card CVV</td><td>3 digits (Amex: 4).</td><td>000</td></tr>
+        <tr><td>Different Billing</td><td>FALSE = billing same as delivery. TRUE = fill all Billing columns.</td><td>FALSE</td></tr>
+      </tbody>
+    </table>
+    <div class="cb">
+<span class="cm">// Cyber — most common errors</span>
+<span class="er">✗</span> <span class="k">Delivery Country</span>: <span class="v">"GB"</span>            <span class="cm">// must be "United Kingdom"</span>
+<span class="er">✗</span> <span class="k">Phone</span>:            <span class="v">"+447700900000"</span>  <span class="cm">// no +, use "07700900000"</span>
+<span class="er">✗</span> <span class="k">Delivery Address 2</span>: <span class="v">""</span>            <span class="cm">// required — must not be blank</span>
+<span class="ok">✓</span> <span class="k">Delivery Country</span>: <span class="v">"United Kingdom"</span>
+<span class="ok">✓</span> <span class="k">Phone</span>:            <span class="v">"07700900000"</span>
+<span class="ok">✓</span> <span class="k">Delivery Address 2</span>: <span class="v">"Flat A"</span>
+    </div>
+  </div>
+
+  <!-- STELLAR -->
+  <div class="tab-panel" id="fmt-stellar">
+    <div class="callout co-err"><div class="callout-ico">🚨</div><p><strong>CARD_YEAR must be 2-digit YY</strong> — write <code>27</code> not <code>2027</code>. Stellar is different from Hidden and Cyber!</p></div>
+    <table class="tbl">
+      <thead><tr><th>Column</th><th>What to enter</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>PROFILE_NAME</td><td>Discord username + numbers.</td><td>MemberOne1</td></tr>
+        <tr><td>EMAIL</td><td>Unique valid email.</td><td>demo1@example.com</td></tr>
+        <tr><td>PHONE</td><td>Full format OK.</td><td>07700900000</td></tr>
+        <tr><td>SHIPPING_ADDRESS</td><td>House number and street.</td><td>10 Example Road</td></tr>
+        <tr><td>SHIPPING_CITY</td><td>Town or city.</td><td>London</td></tr>
+        <tr><td>SHIPPING_ZIP</td><td>Full postcode.</td><td>EC1A 1BB</td></tr>
+        <tr><td>SHIPPING_COUNTRY</td><td>Must be exactly <code>GB</code>.</td><td>GB</td></tr>
+        <tr><td>BILLING_SAME_AS_SHIPPING</td><td>TRUE = billing fields blank OK. FALSE = fill all BILLING_ columns.</td><td>TRUE</td></tr>
+        <tr><td>CARD_TYPE</td><td>Exact capitalisation.</td><td>Visa · MasterCard · Amex</td></tr>
+        <tr><td>CARD_NUMBER</td><td>Digits only, no spaces.</td><td>4000000000000000</td></tr>
+        <tr><td>CARD_MONTH</td><td>MM with leading zero.</td><td>06</td></tr>
+        <tr><td>CARD_YEAR</td><td>⚠️ YY only — 2 digits!</td><td>27</td></tr>
+        <tr><td>CARD_CVV</td><td>3 digits (Amex: 4).</td><td>000</td></tr>
+        <tr><td>ONE_CHECKOUT_PER_PROFILE</td><td>TRUE or FALSE.</td><td>TRUE</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     MOBILE
+═══════════════════════════════════════════ -->
+<section class="section" id="mobile">
+  <div class="section-head">
+    <div class="section-ico si-g">📱</div>
+    <div><div class="section-title">Mobile Submission</div><div class="section-slug">// no-pc-required</div></div>
+  </div>
+
+  <p><span class="rm">@ACO Member</span> — No PC? You can fill and submit CSVs from your phone using these free apps.</p>
+
+  <div class="callout co-warn"><div class="callout-ico">⚠️</div><p>These are third-party applications. Research them and take appropriate precautions before installing. Kicks ACO is not affiliated with these apps.</p></div>
+
+  <div class="grid2" style="margin:18px 0;">
+    <a class="app-card" href="https://apps.apple.com/gb/app/fast-csv-editor-viewer/id6745444483" target="_blank">
+      <div class="app-icon" style="background:rgba(0,120,255,.12);">🍎</div>
+      <div>
+        <div class="app-name">Fast CSV Editor & Viewer</div>
+        <div class="app-sub">iOS — Apple App Store</div>
+        <div class="app-url">apps.apple.com › fast-csv-editor-viewer</div>
+      </div>
+    </a>
+    <a class="app-card" href="https://play.google.com/store/apps/details?id=com.livinlabs.csvforge" target="_blank">
+      <div class="app-icon" style="background:rgba(0,200,83,.1);">🤖</div>
+      <div>
+        <div class="app-name">CSV Forge</div>
+        <div class="app-sub">Android — Google Play Store</div>
+        <div class="app-url">play.google.com › csvforge</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="step-n">1</div><div class="step-b"><strong>Get the template from the bot</strong><p>DM the submission bot, tap <strong>Manage my CSVs</strong>, pick your format, and save the <code>.csv</code> template to your phone's files.</p></div></div>
+    <div class="step"><div class="step-n">2</div><div class="step-b"><strong>Open in the CSV app</strong><p>Open the app, import the template, and fill in each row. The app displays columns as a table — much easier than raw text.</p></div></div>
+    <div class="step"><div class="step-n">3</div><div class="step-b"><strong>Export and upload</strong><p>Save/export as <code>.csv</code> then attach the file in your DM with the Kicks ACO submission bot.</p></div></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SUBMITTING & OPT IN
+═══════════════════════════════════════════ -->
+<section class="section" id="submit-flow">
+  <div class="section-head">
+    <div class="section-ico si-g">⬆️</div>
+    <div><div class="section-title">Submitting & Opting In</div><div class="section-slug">// from-upload-to-opt-in</div></div>
+  </div>
+  <p>CSV uploads happen in <strong>DMs with the submission bot only</strong>. Server uploads are automatically deleted.</p>
+
+  <!-- ── TUTORIAL: DM UPLOAD ── -->
+  <div class="tutorial" id="tut-upload">
+    <div class="tutorial-header">
+      <div class="tutorial-title">🎮 <span>Interactive Tutorial — Uploading Your CSV</span><span class="tutorial-badge">DEMO</span></div>
+      <div class="tutorial-nav">
+        <button class="tnav-btn" id="tup-prev" onclick="tutNav('upload',-1)" disabled>← Prev</button>
+        <span class="tnav-step" id="tup-step">1 / 6</span>
+        <button class="tnav-btn" id="tup-next" onclick="tutNav('upload',1)">Next →</button>
+      </div>
+    </div>
+    <div class="tutorial-body">
+
+      <!-- Step 1: DM the bot -->
+      <div class="tutorial-step active" data-tut="upload">
+        <div class="tutorial-desc"><strong>Step 1:</strong> DM the submission bot. Type <code>!csv</code> or just send any message — the bot shows the home menu.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>Kicks CSV Checker <span class="badge b-p" style="font-size:9px;">BOT</span></div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-user">👤</div><div class="dm-msg-inner"><div class="dm-msg-name">DemoUser</div><div class="dm-msg-text">!csv</div></div></div>
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks CSV Checker <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#5865f2;">
+                <div class="dc-embed-title">📂 Kicks ACO CSV Library</div>
+                <div class="dc-embed-desc">Manage your personal CSV library here. It's quick:<br><br><strong>1.</strong> 📖 View the correct guide for your format.<br><strong>2.</strong> 🗂️ Pick your site / category.<br><strong>3.</strong> 📤 Upload your CSV — validated instantly.</div>
+              </div>
+              <div class="dc-buttons">
+                <button class="dc-btn dc-btn-sec">📖 Overview</button>
+                <button class="dc-btn dc-btn-sec">🕵️ Hidden</button>
+                <button class="dc-btn dc-btn-sec">⚡ Cyber</button>
+                <button class="dc-btn dc-btn-sec">🌟 Stellar</button>
+              </div>
+              <div class="dc-buttons" style="margin-top:4px;">
+                <button class="dc-btn dc-btn-blue">🗂️ Manage my CSVs</button>
+              </div>
+            </div></div>
           </div>
         </div>
+      </div>
 
-        <div class="step">
-          <div class="step-num"></div>
-          <div class="step-body">
-            <strong>Pick an option from the buttons:</strong>
-            <div class="btn-row">
-              <span class="btn-mock btn-gray">📖 Overview</span>
-              <span class="btn-mock btn-gray">🕵️ Hidden Guide</span>
-              <span class="btn-mock btn-gray">⚡ Cyber Guide</span>
-              <span class="btn-mock btn-gray">🌟 Stellar Guide</span>
-            </div>
-            <div class="btn-row">
-              <span class="btn-mock btn-green-btn">📤 Upload CSV →</span>
-            </div>
-            <span class="hint">Read a guide first if you're new, or hit Upload CSV to jump straight in.</span>
-          </div>
-        </div>
-
-        <div class="step">
-          <div class="step-num"></div>
-          <div class="step-body">
-            <strong>Select your category</strong>
-            <div class="btn-row">
-              <span class="btn-mock btn-blue">🎮 Pokémon Centre</span>
-              <span class="btn-mock btn-blue">🛍️ John Lewis</span>
-              <span class="btn-mock btn-blue">📦 Topps</span>
-              <span class="btn-mock btn-blue">🎯 Main / Generic</span>
-            </div>
-            <span class="hint">Pick the one that matches the drop you're going for.</span>
-          </div>
-        </div>
-
-        <div class="step">
-          <div class="step-num"></div>
-          <div class="step-body">
-            <strong>Select the bot type (Hidden / Stellar / Cyber)</strong>
-            <span class="hint">The bot shows which types are available for that category.</span>
-          </div>
-        </div>
-
-        <div class="step">
-          <div class="step-num"></div>
-          <div class="step-body">
-            <strong>Download the template the bot sends you</strong>
-            <span class="hint">You'll get a file like <code>template_hidden.csv</code>, <code>template_cyber.csv</code>, or <code>template_stellar.csv</code>.</span>
-          </div>
-        </div>
-
-        <div class="step">
-          <div class="step-num"></div>
-          <div class="step-body">
-            <strong>Open the template on your computer and fill it in</strong>
-            <span class="hint">
-              🍎 Mac: <a href="https://www.moderncsv.com/download/" style="color:var(--accent)">Modern CSV</a> (free)
-              &nbsp;·&nbsp;
-              🪟 Windows: <a href="https://www.ronsplace.ca/products/ronscsveditor" style="color:var(--accent)">Ron's Editor</a> (free version)
-            </span>
-          </div>
-        </div>
-
-        <div class="step">
-          <div class="step-num"></div>
-          <div class="step-body">
-            <strong>Save as <code>.csv</code> and upload back into the same DM</strong>
-            <span class="hint">Just drag & drop or attach the file. The bot is waiting for it.</span>
-          </div>
-        </div>
-
-        <div class="step">
-          <div class="step-num"></div>
-          <div class="step-body">
-            <strong>The bot validates instantly</strong>
-            <span class="hint">
-              <span class="pill pill-pass">✅ Pass</span> → Saved to your library, ready for drops.
-              &nbsp;&nbsp;
-              <span class="pill pill-fail">❌ Fail</span> → The bot tells you exactly what's wrong. Fix and re-upload.
-            </span>
+      <!-- Step 2: Click Manage my CSVs -->
+      <div class="tutorial-step" data-tut="upload">
+        <div class="tutorial-desc"><strong>Step 2:</strong> Click <strong>🗂️ Manage my CSVs</strong>. The bot shows the category selector — pick the one matching your drop.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>Kicks CSV Checker <span class="badge b-p" style="font-size:9px;">BOT</span></div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks CSV Checker <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#5865f2;">
+                <div class="dc-embed-title">🗂️ Select Your Category</div>
+                <div class="dc-embed-desc">Pick the category you want to upload a CSV for.<br><br>💡 Your CSV is stored privately and sent to staff automatically when you opt into a matching drop.<br>⚠️ Uploading replaces any existing CSV in that slot.</div>
+              </div>
+              <div class="dc-buttons">
+                <button class="dc-btn dc-btn-blue">🎮 Pokémon Centre</button>
+                <button class="dc-btn dc-btn-blue">🛍️ John Lewis</button>
+                <button class="dc-btn dc-btn-blue">📦 Topps</button>
+                <button class="dc-btn dc-btn-blue">🎯 Main / Generic</button>
+              </div>
+            </div></div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="callout callout-error">
-      <span class="callout-icon">❌</span>
-      <span>Do <strong>NOT</strong> open or edit CSVs in Excel or Google Sheets — they corrupt the formatting. Use Modern CSV (Mac) or Ron's Editor (Windows).</span>
-    </div>
+      <!-- Step 3: Pick format -->
+      <div class="tutorial-step" data-tut="upload">
+        <div class="tutorial-desc"><strong>Step 3:</strong> Pick the bot format the drop requires. The bot sends the template file and shows key rules for that format.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>Kicks CSV Checker <span class="badge b-p" style="font-size:9px;">BOT</span></div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks CSV Checker <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#5865f2;">
+                <div class="dc-embed-title">📋 Pokémon Centre — Select Bot Type</div>
+                <div class="dc-embed-desc">Which bot type?</div>
+              </div>
+              <div class="dc-buttons">
+                <button class="dc-btn dc-btn-sec">Hidden CSV</button>
+                <button class="dc-btn dc-btn-sec">Stellar CSV</button>
+              </div>
+            </div></div>
+          </div>
+        </div>
+      </div>
 
-    <div class="card" style="margin-top:12px;">
-      <h3><span class="icon icon-green">🔄</span> Re-uploading & Drops</h3>
-      <p><strong>Re-upload:</strong> Upload to the same slot any time to replace your old CSV. The bot detects the update and notifies staff automatically.</p>
-      <br>
-      <p><strong>Opting in:</strong> When a drop is announced, click <strong>Opt In</strong>. The bot copies your stored CSV(s) to staff instantly — no need to upload again. You must have the correct CSV type(s) uploaded first.</p>
-    </div>
-  </div>
+      <!-- Step 4: Upload prompt -->
+      <div class="tutorial-step" data-tut="upload">
+        <div class="tutorial-desc"><strong>Step 4:</strong> The bot sends the template file and upload instructions. Fill it in, then drag-drop your <code>.csv</code> into the DM.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>Kicks CSV Checker <span class="badge b-p" style="font-size:9px;">BOT</span></div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks CSV Checker <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#5865f2;">
+                <div class="dc-embed-title">📤 Upload — Pokémon Centre — Hidden</div>
+                <div class="dc-embed-desc">You are uploading a <strong>🕵️ Hidden CSV</strong> for the <strong>Pokémon Centre — Hidden</strong> slot.<br><br>🔑 <strong>Key rules:</strong><br>📅 Month: MM · Year: YYYY · Country: GB only<br><br>📎 <strong>Upload your .csv file now</strong> — drag and drop or attach it.<br>⚠️ This replaces any existing CSV in this slot.<br>✅ Your CSV will be <strong>validated</strong> automatically.</div>
+              </div>
+              <div style="background:#2b2d31;border-radius:6px;padding:10px 14px;margin-top:8px;border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;max-width:260px;">
+                <span style="font-size:20px;">📄</span>
+                <div><div style="font-size:12.5px;color:#e0e0e8;font-weight:600;">Hidden_template.csv</div><div style="font-size:11px;color:#72767d;">2.1 KB</div></div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+      </div>
 
-  <!-- ── CSV LIBRARY SLOTS ── -->
-  <div class="section">
-    <div class="section-label"><span class="dot"></span> Library</div>
-    <h2>Your CSV Library — 10 Slots</h2>
-    <p style="color:var(--text-secondary);margin-bottom:16px;">Your library holds up to 10 CSVs across 4 categories. Each slot stores one CSV that the bot uses when you opt into a matching drop.</p>
+      <!-- Step 5: Validation fail -->
+      <div class="tutorial-step" data-tut="upload">
+        <div class="tutorial-desc"><strong>Step 5a:</strong> If your CSV has errors, the bot tells you exactly which rows and columns need fixing. Fix and re-upload — no need to start over.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>Kicks CSV Checker <span class="badge b-p" style="font-size:9px;">BOT</span></div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-user">👤</div><div class="dm-msg-inner"><div class="dm-msg-name">DemoUser</div><div style="background:#2b2d31;border-radius:6px;padding:8px 12px;border:1px solid rgba(255,255,255,.08);max-width:180px;"><span style="font-size:11px;color:#72767d;">📄 my_profiles.csv · 4.2 KB</span></div></div></div>
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks CSV Checker <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#da373c;">
+                <div class="dc-embed-title" style="color:#f87171;">❌ Validation Failed</div>
+                <div class="dc-embed-desc" style="font-family:var(--mono);font-size:12px;line-height:1.8;">
+                  📋 <strong>Format:</strong> Hidden CSV<br>
+                  🔢 <strong>Rows scanned:</strong> 3<br>
+                  ✅ <strong>Valid:</strong> 2<br>
+                  ❌ <strong>Errors:</strong> 1<br><br>
+                  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br>
+                  <strong>Issues:</strong><br><br>
+                  • Row 3: billingCountry must be GB, cardExpYear must be YYYY<br><br>
+                  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br>
+                  💡 Fix and re-upload.
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+      </div>
 
-    <div class="slots-grid">
-      <div class="slot-card">
-        <div class="slot-cat">🎮 Pokémon Centre</div>
-        <div class="slot-types">Hidden, Stellar</div>
+      <!-- Step 6: Success -->
+      <div class="tutorial-step" data-tut="upload">
+        <div class="tutorial-desc"><strong>Step 5b:</strong> Once valid, the bot confirms and saves your CSV to your library. You'll see a row count and upload time.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>Kicks CSV Checker <span class="badge b-p" style="font-size:9px;">BOT</span></div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks CSV Checker <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#248046;">
+                <div class="dc-embed-title" style="color:#57f287;">✅ CSV Uploaded Successfully!</div>
+                <div class="dc-embed-desc">
+                  <strong>🕵️ Hidden CSV</strong> saved to <strong>Pokémon Centre — Hidden</strong><br><br>
+                  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br>
+                  📊 <strong>Profiles validated:</strong> 5<br>
+                  📊 <strong>Total rows:</strong> 5<br>
+                  📁 <strong>File:</strong> my_profiles.csv<br>
+                  📅 <strong>Uploaded:</strong> 01 Jan 2025 12:00 GMT<br><br>
+                  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br>
+                  ✅ Your CSV is now stored in your library.<br>
+                  🔄 When you <strong>Opt In</strong> to a matching drop, this CSV will be sent to staff automatically.
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </div>
       </div>
-      <div class="slot-card">
-        <div class="slot-cat">🛍️ John Lewis</div>
-        <div class="slot-types">Hidden, Stellar</div>
-      </div>
-      <div class="slot-card">
-        <div class="slot-cat">📦 Topps</div>
-        <div class="slot-types">Hidden, Stellar, Cyber</div>
-      </div>
-      <div class="slot-card">
-        <div class="slot-cat">🎯 Main / Generic</div>
-        <div class="slot-types">Hidden, Stellar, Cyber</div>
-      </div>
-    </div>
 
-    <div class="callout callout-tip">
-      <span class="callout-icon">💡</span>
-      <span>Uploading to a slot that already has a CSV replaces the old one. Staff are notified automatically.</span>
-    </div>
-  </div>
-
-  <!-- ── KEY DIFFERENCES ── -->
-  <div class="section" id="differences">
-    <div class="section-label"><span class="dot"></span> Critical Info</div>
-    <h2>Key Differences Between Formats</h2>
-    <p style="color:var(--text-secondary);margin-bottom:16px;">These fields change between formats. Get them wrong and your CSV <strong>will</strong> fail.</p>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Field</th><th>🕵️ Hidden</th><th>⚡ Cyber</th><th>🌟 Stellar</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Expiry Year</strong></td><td><code>YYYY</code> (e.g. 2027)</td><td><code>YYYY</code> (e.g. 2027)</td><td><code>YY</code> (e.g. 27)</td></tr>
-          <tr><td><strong>Country</strong></td><td><code>GB</code></td><td><code>United Kingdom</code></td><td><code>GB</code></td></tr>
-          <tr><td><strong>Phone</strong></td><td>Full format OK</td><td>Local only — no <code>+</code></td><td>Full format OK</td></tr>
-          <tr><td><strong>Address Line 2</strong></td><td>Optional</td><td><strong style="color:var(--yellow)">Required</strong> (for jigs)</td><td>—</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="callout callout-warn">
-      <span class="callout-icon">⚠️</span>
-      <span>The <strong>#1 mistake</strong> is using the wrong year format. Stellar = 2-digit <code>YY</code>. Hidden & Cyber = 4-digit <code>YYYY</code>.</span>
-    </div>
-  </div>
-
-  <!-- ── HIDDEN GUIDE ── -->
-  <div class="section" id="hidden">
-    <div class="section-label"><span class="dot"></span> Format Guide</div>
-    <h2>🕵️ Hidden CSV — How to Fill It Out</h2>
-
-    <div class="card">
-      <h3><span class="icon icon-blue">📋</span> Required Columns</h3>
-      <div class="code-block">profileName, billingFirstName, billingLastName,
-billingEmail, billingPhone, billingLine1,
-billingPostCode, billingCity, billingCountry,
-shippingFirstName, shippingLastName, shippingPhone,
-shippingLine1, shippingPostCode, shippingCity,
-shippingCountry, cardFirstName, cardLastName,
-cardType, cardNumber, cardExpMonth, cardExpYear,
-cardCvv, sameBillingAndShippingAddress,
-onlyCheckoutOnce</div>
-      <p style="margin-top:10px;"><strong>Optional:</strong> <code>shippingEmail</code> · <code>accountEmail</code> · <code>billingLine2</code> · <code>shippingLine2</code> — leave blank if not needed.</p>
-    </div>
-
-    <div class="card">
-      <h3><span class="icon icon-blue">📝</span> Column-by-Column</h3>
-
-      <div class="col-entry">
-        <div class="col-name">👤 profileName</div>
-        <div class="col-desc">Discord username + numbers</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ JohnDoe1</span> <span class="pill pill-pass">✅ CookMaster99</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">📧 billingEmail</div>
-        <div class="col-desc">Valid unique email per profile</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ john1@gmail.com</span> <span class="pill pill-fail">❌ notanemail</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">📞 billingPhone / shippingPhone</div>
-        <div class="col-desc">Full format OK, minimum 7 digits</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ 07123456789</span> <span class="pill pill-pass">✅ +447123456789</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">🌍 billingCountry / shippingCountry</div>
-        <div class="col-desc">Must be exactly <code>GB</code> (case-sensitive)</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ GB</span> <span class="pill pill-fail">❌ United Kingdom</span> <span class="pill pill-fail">❌ gb</span> <span class="pill pill-fail">❌ UK</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">🃏 cardType</div>
-        <div class="col-desc">Exact capitalisation required</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ Visa</span> <span class="pill pill-pass">✅ MasterCard</span> <span class="pill pill-pass">✅ Amex</span> <span class="pill pill-fail">❌ visa</span> <span class="pill pill-fail">❌ VISA</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">💳 cardNumber</div>
-        <div class="col-desc">13–19 digits (Amex: exactly 15). No spaces or dashes.</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ 4111111111111111</span> <span class="pill pill-fail">❌ 4111-1111-1111-1111</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">📅 cardExpMonth</div>
-        <div class="col-desc">2-digit with leading zero</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ 01</span> <span class="pill pill-pass">✅ 06</span> <span class="pill pill-pass">✅ 12</span> <span class="pill pill-fail">❌ 1</span> <span class="pill pill-fail">❌ 6</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">📅 cardExpYear — YYYY (4 digits)</div>
-        <div class="col-desc">4-digit year — different from Stellar!</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ 2027</span> <span class="pill pill-fail">❌ 27</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">🔐 cardCvv</div>
-        <div class="col-desc">Visa/MC: 3 digits · Amex: 4 digits</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ 123</span> <span class="pill pill-pass">✅ 4567</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">🔄 sameBillingAndShippingAddress</div>
-        <div class="col-desc"><code>TRUE</code> = shipping same as billing · <code>FALSE</code> = fill all shipping fields too</div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">🔁 onlyCheckoutOnce</div>
-        <div class="col-desc"><code>TRUE</code> or <code>FALSE</code></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3><span class="icon icon-orange">⚠️</span> Common Mistakes</h3>
-      <p>• Country not exactly <code>GB</code> (case-sensitive!)<br>
-      • Year as <code>YY</code> instead of <code>YYYY</code><br>
-      • Month missing leading zero (<code>1</code> instead of <code>01</code>)<br>
-      • Card type wrong capitalisation (<code>visa</code> instead of <code>Visa</code>)<br>
-      • Card number with dashes or spaces</p>
+      <div class="tutorial-progress"><div class="tutorial-bar" id="tup-bar" style="width:16.6%"></div></div>
     </div>
   </div>
 
-  <!-- ── CYBER GUIDE ── -->
-  <div class="section" id="cyber">
-    <div class="section-label"><span class="dot"></span> Format Guide</div>
-    <h2>⚡ Cyber CSV — How to Fill It Out</h2>
+  <div class="div"></div>
+  <h2 class="h2">Opting Into a Drop</h2>
 
-    <div class="card">
-      <h3><span class="icon icon-green">📋</span> Required Columns</h3>
-      <div class="code-block">Profile Name, Email, Phone, Card Number,
-Card Exp Month, Card Exp Year, Card CVV,
-Delivery First Name, Delivery Last Name,
-Delivery Address 1, Delivery Address 2,
-Delivery City, Delivery ZIP,
-Delivery Country, Delivery State,
-Different Billing</div>
-
-      <p style="margin-top:14px;"><strong>Conditional (if Different Billing = TRUE):</strong></p>
-      <div class="code-block">Billing First Name, Billing Last Name,
-Billing Address 1, Billing Address 2,
-Billing City, Billing Zip,
-Billing Country, Billing State</div>
-    </div>
-
-    <div class="card">
-      <h3><span class="icon icon-green">📝</span> Column-by-Column</h3>
-
-      <div class="col-entry">
-        <div class="col-name">👤 Profile Name</div>
-        <div class="col-desc">Discord username + numbers</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ JohnDoe1</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">📧 Email</div>
-        <div class="col-desc">Valid unique email per profile</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ john1@gmail.com</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">📞 Phone — LOCAL ONLY, NO +</div>
-        <div class="col-desc">No country code! Local UK format only.</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ 07123456789</span> <span class="pill pill-fail">❌ +447123456789</span> <span class="pill pill-fail">❌ 00447123456789</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">🌍 Delivery Country — <code>United Kingdom</code> ONLY</div>
-        <div class="col-desc">Must be exactly <code>United Kingdom</code> (case-sensitive)</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ United Kingdom</span> <span class="pill pill-fail">❌ GB</span> <span class="pill pill-fail">❌ UK</span> <span class="pill pill-fail">❌ united kingdom</span> <span class="pill pill-fail">❌ England</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">🏠 Delivery Address 2 — REQUIRED</div>
-        <div class="col-desc">Required for jigs. Cannot be blank. Use building name, floor, flat number, etc.</div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">💳 Card Number</div>
-        <div class="col-desc">13–19 digits (Amex: 15). No spaces or dashes.</div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">📅 Card Exp Month — MM</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ 01</span> <span class="pill pill-pass">✅ 06</span> <span class="pill pill-pass">✅ 12</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">📅 Card Exp Year — YYYY (4 digits)</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ 2027</span> <span class="pill pill-fail">❌ 27</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">🔐 Card CVV</div>
-        <div class="col-desc">3 digits (Amex: 4 digits)</div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">🔀 Different Billing</div>
-        <div class="col-desc"><code>FALSE</code> = billing columns can be empty · <code>TRUE</code> = ALL billing columns required (including Billing Address 2 + country as <code>United Kingdom</code>)</div>
+  <!-- ── TUTORIAL: OPT IN ── -->
+  <div class="tutorial" id="tut-optin">
+    <div class="tutorial-header">
+      <div class="tutorial-title">🎮 <span>Interactive Tutorial — Opting In to a Drop</span><span class="tutorial-badge">DEMO</span></div>
+      <div class="tutorial-nav">
+        <button class="tnav-btn" id="top-prev" onclick="tutNav('optin',-1)" disabled>← Prev</button>
+        <span class="tnav-step" id="top-step">1 / 4</span>
+        <button class="tnav-btn" id="top-next" onclick="tutNav('optin',1)">Next →</button>
       </div>
     </div>
+    <div class="tutorial-body">
 
-    <div class="card">
-      <h3><span class="icon icon-orange">⚠️</span> Common Mistakes</h3>
-      <p>• Country not exactly <code>United Kingdom</code><br>
-      • Phone has <code>+</code> or country code (must be local!)<br>
-      • Delivery Address 2 left blank (required for jigs)<br>
-      • Year as <code>YY</code> instead of <code>YYYY</code><br>
-      • Missing billing fields when Different Billing = TRUE</p>
-    </div>
-  </div>
-
-  <!-- ── STELLAR GUIDE ── -->
-  <div class="section" id="stellar">
-    <div class="section-label"><span class="dot"></span> Format Guide</div>
-    <h2>🌟 Stellar CSV — How to Fill It Out</h2>
-
-    <div class="card">
-      <h3><span class="icon icon-pink">📋</span> Required Columns</h3>
-      <div class="code-block">PROFILE_NAME, EMAIL, PHONE,
-SHIPPING_FIRST_NAME, SHIPPING_LAST_NAME,
-SHIPPING_ADDRESS, SHIPPING_CITY, SHIPPING_ZIP,
-SHIPPING_COUNTRY, BILLING_SAME_AS_SHIPPING,
-CARD_HOLDER_NAME, CARD_TYPE, CARD_NUMBER,
-CARD_MONTH, CARD_YEAR, CARD_CVV,
-ONE_CHECKOUT_PER_PROFILE</div>
-
-      <p style="margin-top:14px;"><strong>Conditional (if BILLING_SAME_AS_SHIPPING = FALSE):</strong></p>
-      <div class="code-block">BILLING_FIRST_NAME, BILLING_LAST_NAME,
-BILLING_ADDRESS, BILLING_CITY,
-BILLING_ZIP, BILLING_COUNTRY</div>
-    </div>
-
-    <div class="card">
-      <h3><span class="icon icon-pink">📝</span> Column-by-Column</h3>
-
-      <div class="col-entry">
-        <div class="col-name">👤 PROFILE_NAME</div>
-        <div class="col-desc">Discord username + numbers</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ JohnDoe1</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">📧 EMAIL</div>
-        <div class="col-desc">Valid unique email per profile</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ john1@gmail.com</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">📞 PHONE</div>
-        <div class="col-desc">Full format OK</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ 07123456789</span> <span class="pill pill-pass">✅ +447123456789</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">🌍 SHIPPING_COUNTRY — <code>GB</code> ONLY</div>
-        <div class="col-desc">Must be exactly <code>GB</code></div>
-        <div class="col-examples"><span class="pill pill-pass">✅ GB</span> <span class="pill pill-fail">❌ United Kingdom</span> <span class="pill pill-fail">❌ UK</span> <span class="pill pill-fail">❌ gb</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">🃏 CARD_TYPE</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ Visa</span> <span class="pill pill-pass">✅ MasterCard</span> <span class="pill pill-pass">✅ Amex</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">💳 CARD_NUMBER</div>
-        <div class="col-desc">13–19 digits (Amex: 15). No spaces or dashes.</div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">📅 CARD_MONTH — MM</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ 01</span> <span class="pill pill-pass">✅ 06</span> <span class="pill pill-pass">✅ 12</span></div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name" style="color:var(--yellow);">📅 CARD_YEAR — YY (2 DIGITS ONLY!)</div>
-        <div class="col-desc">This is DIFFERENT from Hidden and Cyber!</div>
-        <div class="col-examples"><span class="pill pill-pass">✅ 27</span> <span class="pill pill-pass">✅ 28</span> <span class="pill pill-fail">❌ 2027</span> <span class="pill pill-fail">❌ 2028</span></div>
+      <!-- Step 1: Announcement -->
+      <div class="tutorial-step active" data-tut="optin">
+        <div class="tutorial-desc"><strong>Step 1:</strong> Staff post a drop announcement in the server. You'll see the product, deadline, required CSV, and an <strong>Opt In ✅</strong> button.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>#drops-announcements</div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks CSV Checker <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#248046;">
+                <div class="dc-embed-title">🎮 Example Product — Pokémon Centre Drop</div>
+                <div class="dc-embed-grid">
+                  <div><div class="dc-embed-field-name">🏷️ Retail</div><div class="dc-embed-field-val">£49.99</div></div>
+                  <div><div class="dc-embed-field-name">📈 Resale</div><div class="dc-embed-field-val">£100+</div></div>
+                </div>
+                <div class="dc-embed-field"><div class="dc-embed-field-name">📋 CSV Required</div><div class="dc-embed-field-val">Pokémon Centre — Hidden</div></div>
+                <div class="dc-embed-field"><div class="dc-embed-field-name">⏰ Deadline</div><div class="dc-embed-field-val">01 Jan 2025 18:00 GMT</div></div>
+                <div class="dc-embed-footer">Kicks ACO • Opt in before the deadline</div>
+              </div>
+              <div class="dc-buttons">
+                <button class="dc-btn dc-btn-green">✅ Opt In</button>
+                <button class="dc-btn dc-btn-red">❌ Opt Out</button>
+              </div>
+            </div></div>
+          </div>
+        </div>
       </div>
 
-      <div class="callout callout-warn" style="margin-top:8px;">
-        <span class="callout-icon">⚠️</span>
-        <span>This is the <strong>#1 most common mistake</strong>. Stellar uses <code>YY</code>, NOT <code>YYYY</code>!</span>
+      <!-- Step 2: Click opt in -->
+      <div class="tutorial-step" data-tut="optin">
+        <div class="tutorial-desc"><strong>Step 2:</strong> Click <strong>✅ Opt In</strong>. If your CSV isn't uploaded yet, the bot tells you exactly which slot is missing and you can still upload it.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>#drops-announcements</div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks CSV Checker <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#da373c;">
+                <div class="dc-embed-title" style="color:#f87171;">❌ Missing CSV</div>
+                <div class="dc-embed-desc">Missing CSV(s): <strong>Pokémon Centre — Hidden</strong><br>DM me to upload.</div>
+              </div>
+              <div class="ephemeral">🔒 Only you can see this</div>
+            </div></div>
+          </div>
+        </div>
       </div>
 
-      <div class="col-entry" style="margin-top:16px;">
-        <div class="col-name">🔐 CARD_CVV</div>
-        <div class="col-desc">3 digits (Amex: 4 digits)</div>
+      <!-- Step 3: Successful opt in -->
+      <div class="tutorial-step" data-tut="optin">
+        <div class="tutorial-desc"><strong>Step 3:</strong> Once your CSV is uploaded, click Opt In again. The bot copies your CSV to staff automatically and confirms with a private message.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>#drops-announcements</div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks CSV Checker <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#248046;">
+                <div class="dc-embed-title" style="color:#57f287;">✅ You're Opted In!</div>
+                <div class="dc-embed-desc">You've successfully opted into <strong>Example Product</strong>.</div>
+                <div class="dc-embed-field"><div class="dc-embed-field-name">📋 CSV(s) submitted</div><div class="dc-embed-field-val">• Pokémon Centre — Hidden</div></div>
+                <div class="dc-embed-grid">
+                  <div><div class="dc-embed-field-name">🟢 Status</div><div class="dc-embed-field-val">Opted in</div></div>
+                  <div><div class="dc-embed-field-name">📅 At</div><div class="dc-embed-field-val">01 Jan 2025 14:32 GMT</div></div>
+                </div>
+                <div class="dc-embed-footer">Only you can see this • Click Opt Out to withdraw</div>
+              </div>
+              <div class="ephemeral">🔒 Only you can see this</div>
+            </div></div>
+          </div>
+        </div>
       </div>
-      <div class="col-entry">
-        <div class="col-name">🔀 BILLING_SAME_AS_SHIPPING</div>
-        <div class="col-desc"><code>TRUE</code> = billing fields can be empty · <code>FALSE</code> = fill ALL billing fields (country must also be <code>GB</code>)</div>
-      </div>
-      <div class="col-entry">
-        <div class="col-name">🔁 ONE_CHECKOUT_PER_PROFILE</div>
-        <div class="col-desc"><code>TRUE</code> or <code>FALSE</code></div>
-      </div>
-    </div>
 
-    <div class="card">
-      <h3><span class="icon icon-orange">⚠️</span> Common Mistakes</h3>
-      <p>• <strong>Year as <code>YYYY</code> instead of <code>YY</code></strong> ← #1 error!<br>
-      • Country not exactly <code>GB</code><br>
-      • Missing billing fields when BILLING_SAME_AS_SHIPPING = FALSE<br>
-      • Billing country not <code>GB</code> when billing is separate</p>
+      <!-- Step 4: Drop closes -->
+      <div class="tutorial-step" data-tut="optin">
+        <div class="tutorial-desc"><strong>Step 4:</strong> When the deadline passes, the Opt In/Out buttons are disabled. Staff run the bot — if successful you receive a PAS invoice DM.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>#drops-announcements</div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks CSV Checker <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#5865f2;">
+                <div class="dc-embed-title">⏰ Submissions Closed</div>
+                <div class="dc-embed-desc">Submissions for <strong>Example Product</strong> are now closed. Good luck! 🤞</div>
+              </div>
+              <div class="dc-buttons">
+                <button class="dc-btn dc-btn-disabled">✅ Opt In</button>
+                <button class="dc-btn dc-btn-disabled">❌ Opt Out</button>
+              </div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tutorial-progress"><div class="tutorial-bar" id="top-bar" style="width:25%"></div></div>
     </div>
   </div>
 
-  <!-- ── CARD RULES ── -->
-  <div class="section" id="cards">
-    <div class="section-label"><span class="dot"></span> Reference</div>
-    <h2>🃏 Card Rules — All Formats</h2>
+  <div class="callout co-ok"><div class="callout-ico">✅</div><p>If you upload a new CSV after opting in, the bot automatically updates the copy in the staff loading channel and notifies staff.</p></div>
+</section>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Card Type</th><th>Number Length</th><th>CVV Length</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Visa</code></td><td>13–19 digits</td><td>3 digits</td></tr>
-          <tr><td><code>MasterCard</code></td><td>13–19 digits</td><td>3 digits</td></tr>
-          <tr><td><code>Amex</code></td><td>Exactly 15 digits</td><td>4 digits</td></tr>
-        </tbody>
-      </table>
+<!-- ═══════════════════════════════════════════
+     JIG — WHAT
+═══════════════════════════════════════════ -->
+<section class="section" id="jig-what">
+  <div class="section-head">
+    <div class="section-ico si-r">🔀</div>
+    <div><div class="section-title">What is Jigging?</div><div class="section-slug">// jig-bot</div></div>
+  </div>
+  <p>Retailers use fraud and duplicate-detection that flags multiple orders from the same address. <strong>Jigging</strong> mutates your profiles so each row looks unique to those systems — without changing what's actually delivered to you.</p>
+  <div class="grid2" style="margin:18px 0;">
+    <div class="card"><div class="card-title" style="color:var(--accent2);">❌ Without jigging</div><p style="font-size:13px;">Same address + similar names → flagged as duplicates → both cancelled.</p></div>
+    <div class="card"><div class="card-title" style="color:var(--green);">✅ With jigging</div><p style="font-size:13px;">Each row has a unique fingerprint — different name variant, address suffix, phone — looks like separate customers.</p></div>
+  </div>
+  <h2 class="h2">What Gets Changed?</h2>
+  <table class="tbl">
+    <thead><tr><th>Field</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>Names</td><td>Letter substitutions, insertions, transpositions. No numbers ever added to names.</td></tr>
+      <tr><td>Address Line 2</td><td>Random suffix + number (1–25). E.g. "Flat A" → "Unit 7" / "Apartment 14".</td></tr>
+      <tr><td>Phone</td><td>Minor digit variations.</td></tr>
+      <tr><td>Postcode</td><td>Never changed.</td></tr>
+      <tr><td>Card details</td><td>Never changed.</td></tr>
+      <tr><td>Emails</td><td>Never changed.</td></tr>
+    </tbody>
+  </table>
+  <h2 class="h2">Jig Levels</h2>
+  <div class="grid3">
+    <div class="card"><div class="card-title"><span style="color:var(--green);font-size:10px;">●</span> Level 1 — Light</div><p style="font-size:13px;">Minimal. Low-security sites. ~10% name swaps, ~30% road variants.</p></div>
+    <div class="card"><div class="card-title"><span style="color:var(--gold);font-size:10px;">●</span> Level 2 — Medium</div><p style="font-size:13px;">Balanced. Recommended for most drops. ~25% swaps, ~60% road variants.</p></div>
+    <div class="card"><div class="card-title"><span style="color:var(--accent2);font-size:10px;">●</span> Level 3 — Heavy</div><p style="font-size:13px;">Maximum variation. High-security sites (e.g. JL). ~40% swaps, ~80% road variants.</p></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     JIG — LICENSE
+═══════════════════════════════════════════ -->
+<section class="section" id="jig-license">
+  <div class="section-head">
+    <div class="section-ico si-y">🔑</div>
+    <div><div class="section-title">Getting a Jig License</div><div class="section-slug">// license-key</div></div>
+  </div>
+  <p>The Jig Bot requires a <strong>license key</strong>. Open a ticket — staff generate it and DM it to you. You then activate it in DMs with the Jig Bot.</p>
+
+  <!-- ── TUTORIAL: LICENSE ── -->
+  <div class="tutorial">
+    <div class="tutorial-header">
+      <div class="tutorial-title">🎮 <span>Interactive Tutorial — Getting & Activating a License</span><span class="tutorial-badge">DEMO</span></div>
+      <div class="tutorial-nav">
+        <button class="tnav-btn" id="tlic-prev" onclick="tutNav('lic',-1)" disabled>← Prev</button>
+        <span class="tnav-step" id="tlic-step">1 / 3</span>
+        <button class="tnav-btn" id="tlic-next" onclick="tutNav('lic',1)">Next →</button>
+      </div>
     </div>
+    <div class="tutorial-body">
 
-    <div class="callout callout-tip">
-      <span class="callout-icon">💡</span>
-      <span>Card type must be written exactly: <code>Visa</code>, <code>MasterCard</code>, <code>Amex</code>. Wrong capitalisation = instant fail.</span>
+      <!-- Step 1: Open ticket -->
+      <div class="tutorial-step active" data-tut="lic">
+        <div class="tutorial-desc"><strong>Step 1:</strong> Open a support ticket and ask staff for a Jig Bot license key.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name">🎫 ticket-demouser</div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-user">👤</div><div class="dm-msg-inner"><div class="dm-msg-name">DemoUser</div><div class="dm-msg-text">Hi, could I get a Jig Bot license key please?</div></div></div>
+            <div class="dm-msg"><div class="dm-msg-av" style="background:linear-gradient(135deg,#f59e0b,#d97706);width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;">⭐</div><div class="dm-msg-inner"><div class="dm-msg-name" style="color:#fbbf24;">StaffMember <span class="badge b-y">STAFF</span></div><div class="dm-msg-text">Sure, generating your key now!</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Receive key DM -->
+      <div class="tutorial-step" data-tut="lic">
+        <div class="tutorial-desc"><strong>Step 2:</strong> Staff run <code>!genkey @you</code> and the Jig Bot DMs you a unique license key. Keep it private.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>Kicks Jig Bot <span class="badge b-p" style="font-size:9px;">BOT</span></div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks Jig Bot <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#5865f2;">
+                <div class="dc-embed-title">🔑 Your Jig Bot License Key</div>
+                <div class="dc-embed-desc" style="font-family:var(--mono);font-size:12px;margin-bottom:10px;background:rgba(0,0,0,.3);padding:8px;border-radius:5px;">KACO-ABCDE-FGHIJ-KLMNO-PQRST-UVWXY-ZABCD</div>
+                <div class="dc-embed-desc">To activate, DM me: <code>!activate KACO-ABCDE-…</code><br><br>⚠️ Keep this key private. If compromised, contact staff for a replacement.</div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Activate -->
+      <div class="tutorial-step" data-tut="lic">
+        <div class="tutorial-desc"><strong>Step 3:</strong> DM the Jig Bot and run <code>!activate</code> followed by your full key. The bot assigns you the Licensed role automatically.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>Kicks Jig Bot <span class="badge b-p" style="font-size:9px;">BOT</span></div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-user">👤</div><div class="dm-msg-inner"><div class="dm-msg-name">DemoUser</div><div class="dm-msg-text">!activate KACO-ABCDE-FGHIJ-KLMNO-PQRST-UVWXY-ZABCD</div></div></div>
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks Jig Bot <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#248046;">
+                <div class="dc-embed-title" style="color:#57f287;">✅ License Activated!</div>
+                <div class="dc-embed-desc">Your license is now active. The <strong>Licensed</strong> role has been assigned.<br><br>Use <code>!jig</code> in DMs to start jigging your profiles.</div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tutorial-progress"><div class="tutorial-bar" id="tlic-bar" style="width:33.3%"></div></div>
     </div>
   </div>
 
-  <!-- ── SUBMISSION RULES ── -->
-  <div class="section">
-    <div class="section-label"><span class="dot"></span> Rules</div>
-    <h2>📜 CSV Submission Rules</h2>
-    <div class="card">
-      <p>✅ Use the <strong>exact template</strong> the bot provides — don't rename, delete, or add columns<br>
-      ✅ All required fields must be filled — blank or incomplete rows will fail<br>
-      ✅ Follow formatting rules exactly (phone, dates, country, true/false)<br>
-      ✅ Save as <code>.csv</code> — not <code>.xlsx</code> or <code>.numbers</code><br>
-      ✅ Max file size: <strong>5 MB</strong></p>
+  <div class="callout co-warn"><div class="callout-ico">⚠️</div><p>Never share your license key. If it's compromised, ask staff to run <code>!newkey @you</code> — this voids the old key instantly.</p></div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     JIG — USING
+═══════════════════════════════════════════ -->
+<section class="section" id="jig-use">
+  <div class="section-head">
+    <div class="section-ico si-o">⚙️</div>
+    <div><div class="section-title">Using the Jig Bot</div><div class="section-slug">// jig-wizard</div></div>
+  </div>
+  <p>The Jig Bot runs entirely in DMs. It's 4 questions then upload — under a minute.</p>
+
+  <!-- ── TUTORIAL: JIG FLOW ── -->
+  <div class="tutorial">
+    <div class="tutorial-header">
+      <div class="tutorial-title">🎮 <span>Interactive Tutorial — Full Jig Session</span><span class="tutorial-badge">DEMO</span></div>
+      <div class="tutorial-nav">
+        <button class="tnav-btn" id="tjig-prev" onclick="tutNav('jig',-1)" disabled>← Prev</button>
+        <span class="tnav-step" id="tjig-step">1 / 5</span>
+        <button class="tnav-btn" id="tjig-next" onclick="tutNav('jig',1)">Next →</button>
+      </div>
+    </div>
+    <div class="tutorial-body">
+
+      <!-- Step 1: !jig -->
+      <div class="tutorial-step active" data-tut="jig">
+        <div class="tutorial-desc"><strong>Step 1:</strong> Run <code>!jig</code> in DMs with the Jig Bot. It asks whether you're running Standard or John Lewis flow. Reply <code>1</code> or <code>2</code>.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>Kicks Jig Bot</div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-user">👤</div><div class="dm-msg-inner"><div class="dm-msg-name">DemoUser</div><div class="dm-msg-text">!jig</div></div></div>
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks Jig Bot <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#5865f2;">
+                <div class="dc-embed-title">🏪 Retailer Flow</div>
+                <div class="dc-embed-desc">
+                  <strong>`1` — Standard</strong><br>All retailers. Up to <strong>10 jigs</strong> per address.<br><br>
+                  <strong>`2` — John Lewis</strong> ⚠️<br>John Lewis only. Up to <strong>50 jigs</strong> per address.<br><br>
+                  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br>
+                  Reply with <strong>`1`</strong> or <strong>`2`</strong>.
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Jig count -->
+      <div class="tutorial-step" data-tut="jig">
+        <div class="tutorial-desc"><strong>Step 2:</strong> The bot asks how many jig copies per source row. Reply with a number (1–10 Standard, 1–50 JL). 5 source rows × 3 jigs = 15 output profiles.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>Kicks Jig Bot</div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-user">👤</div><div class="dm-msg-inner"><div class="dm-msg-name">DemoUser</div><div class="dm-msg-text">1</div></div></div>
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks Jig Bot <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#5865f2;">
+                <div class="dc-embed-title">🔢 Jigs Per Address?</div>
+                <div class="dc-embed-desc">
+                  <strong>Retailer:</strong> Standard<br><br>
+                  How many jig variants per unique address?<br>
+                  • `2` = 2 output profiles per source row <em>(default)</em><br>
+                  • `5` = 5 output profiles per source row<br>
+                  • up to `10` max<br><br>
+                  Reply with a number between <strong>1</strong> and <strong>10</strong>.
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Level -->
+      <div class="tutorial-step" data-tut="jig">
+        <div class="tutorial-desc"><strong>Step 3:</strong> Choose a jig level — Light (1), Medium (2, recommended), or Heavy (3). Reply with 1, 2, or 3.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>Kicks Jig Bot</div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-user">👤</div><div class="dm-msg-inner"><div class="dm-msg-name">DemoUser</div><div class="dm-msg-text">3</div></div></div>
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks Jig Bot <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#5865f2;">
+                <div class="dc-embed-title">⚡ Jig Level</div>
+                <div class="dc-embed-desc">
+                  🟢 <strong>`1` — Light</strong><br>Minimal changes. Low-security sites.<br><br>
+                  🟡 <strong>`2` — Medium</strong> <em>(recommended)</em><br>Balanced. Best for most drops.<br><br>
+                  🔴 <strong>`3` — Heavy</strong><br>Maximum variation. High-security sites.<br><br>
+                  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br>
+                  Reply with <strong>`1`</strong>, <strong>`2`</strong>, or <strong>`3`</strong>.
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Upload -->
+      <div class="tutorial-step" data-tut="jig">
+        <div class="tutorial-desc"><strong>Step 4:</strong> The bot confirms your settings and asks you to upload your CSV. The format (Hidden/Stellar/Cyber) is auto-detected.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>Kicks Jig Bot</div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-user">👤</div><div class="dm-msg-inner"><div class="dm-msg-name">DemoUser</div><div class="dm-msg-text">2</div></div></div>
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks Jig Bot <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#5865f2;">
+                <div class="dc-embed-title">✅ Level 2 (Medium) | 3× | Standard</div>
+                <div class="dc-embed-desc">
+                  <strong>Upload your CSV now.</strong><br>Formats: <strong>Cyber · Stellar · Hidden</strong> (auto-detected)<br><br>
+                  • Name swaps: ~25%  • Letter insertions: ~20%  • Transpositions: ~30%<br>
+                  • Address noise: 1–2 chars  • Road variants: ~60%<br>
+                  • Addr line 2: random suffix + number 1–25<br>
+                  • <strong>3 output rows per source row</strong><br><br>
+                  Postcode unchanged · Cards &amp; emails unchanged
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 5: Result -->
+      <div class="tutorial-step" data-tut="jig">
+        <div class="tutorial-desc"><strong>Step 5:</strong> The bot sends back your jigged CSV. Upload this file (not your original) to the submission bot for the drop.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>Kicks Jig Bot</div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks Jig Bot <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#248046;">
+                <div class="dc-embed-title" style="color:#57f287;">✅ Jig Complete — Level 2 (Medium) | 3× | Standard</div>
+                <div class="dc-embed-field"><div class="dc-embed-field-name">📄 File</div><div class="dc-embed-field-val">my_profiles_jigged.csv</div></div>
+                <div class="dc-embed-grid">
+                  <div><div class="dc-embed-field-name">📋 Format</div><div class="dc-embed-field-val">Hidden</div></div>
+                  <div><div class="dc-embed-field-name">📊 Source</div><div class="dc-embed-field-val">5 rows</div></div>
+                </div>
+                <div class="dc-embed-field"><div class="dc-embed-field-name">📤 Output</div><div class="dc-embed-field-val">5×3 = <strong>15 rows</strong></div></div>
+              </div>
+              <div style="background:#2b2d31;border-radius:6px;padding:10px 14px;margin-top:8px;border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;max-width:260px;">
+                <span style="font-size:20px;">📄</span>
+                <div><div style="font-size:12.5px;color:#e0e0e8;font-weight:600;">my_profiles_jigged.csv</div><div style="font-size:11px;color:#72767d;">6.4 KB</div></div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tutorial-progress"><div class="tutorial-bar" id="tjig-bar" style="width:20%"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     INVOICES
+═══════════════════════════════════════════ -->
+<section class="section" id="invoices">
+  <div class="section-head">
+    <div class="section-ico si-t">💳</div>
+    <div><div class="section-title">Paying Invoices</div><div class="section-slug">// pas-tracker</div></div>
+  </div>
+  <p><strong>PAS (Profit After Sale)</strong> is a % of resale profit paid to Kicks ACO after a successful checkout. You are only invoiced after the bot successfully purchases your profiles — no upfront cost.</p>
+  <div class="cb">
+<span class="cm">// PAS example calculation</span>
+<span class="k">Retail price</span>:  <span class="v">£49.99</span>
+<span class="k">Resale price</span>:  <span class="v">£100.00</span>
+<span class="k">Profit</span>:        <span class="v">£50.01</span>  <span class="cm">// resale − retail</span>
+<span class="k">PAS rate</span>:      <span class="v">25%</span>
+<span class="k">PAS amount</span>:    <span class="v">£12.50</span>  <span class="cm">// you pay this</span>
+<span class="k">You keep</span>:      <span class="v">£37.51</span>
+  </div>
+
+  <!-- ── TUTORIAL: INVOICE ── -->
+  <div class="tutorial">
+    <div class="tutorial-header">
+      <div class="tutorial-title">🎮 <span>Interactive Tutorial — Receiving & Paying an Invoice</span><span class="tutorial-badge">DEMO</span></div>
+      <div class="tutorial-nav">
+        <button class="tnav-btn" id="tinv-prev" onclick="tutNav('inv',-1)" disabled>← Prev</button>
+        <span class="tnav-step" id="tinv-step">1 / 3</span>
+        <button class="tnav-btn" id="tinv-next" onclick="tutNav('inv',1)">Next →</button>
+      </div>
+    </div>
+    <div class="tutorial-body">
+
+      <!-- Step 1: Invoice DM -->
+      <div class="tutorial-step active" data-tut="inv">
+        <div class="tutorial-desc"><strong>Step 1:</strong> After a successful checkout, the PAS bot DMs you an invoice with the product, profit, rate, and exact amount owed.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>Kicks PAS Bot <span class="badge b-p" style="font-size:9px;">BOT</span></div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks PAS Bot <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#248046;">
+                <div class="dc-embed-title">🧾 Kicks ACO — PAS Invoice</div>
+                <div class="dc-embed-desc">Hi <strong>DemoUser</strong>, your PAS invoice is ready.<br>Please review and arrange payment by the deadline.</div>
+                <div class="dc-embed-grid">
+                  <div><div class="dc-embed-field-name">📦 Product</div><div class="dc-embed-field-val">Example Drop Item</div></div>
+                  <div><div class="dc-embed-field-name">📋 Type</div><div class="dc-embed-field-val">Pokémon Centre</div></div>
+                  <div><div class="dc-embed-field-name">💰 Profit</div><div class="dc-embed-field-val">£50.01</div></div>
+                  <div><div class="dc-embed-field-name">📊 PAS Rate</div><div class="dc-embed-field-val">💚 25% (Discounted)</div></div>
+                </div>
+                <div class="dc-embed-field"><div class="dc-embed-field-name">💸 Amount Due</div><div class="dc-embed-field-val" style="font-size:16px;font-weight:700;color:#57f287;">£12.50</div></div>
+                <div class="dc-embed-field"><div class="dc-embed-field-name">⏰ Pay By</div><div class="dc-embed-field-val">01 Jan 2025 23:59 GMT</div></div>
+                <div class="dc-embed-footer">Invoice ID: INV-000000 • Kicks ACO</div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Payment details -->
+      <div class="tutorial-step" data-tut="inv">
+        <div class="tutorial-desc"><strong>Step 2:</strong> The invoice includes bank transfer details. Pay the exact amount using the account details shown, with the Invoice ID as your reference.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>Kicks PAS Bot</div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks PAS Bot <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#5865f2;">
+                <div class="dc-embed-title">🏦 Payment Details</div>
+                <div class="dc-embed-desc" style="font-family:var(--mono);font-size:12px;line-height:2;">
+                  <strong>Account Name:</strong> Example Company Ltd<br>
+                  <strong>Sort Code:</strong> 00-00-00<br>
+                  <strong>Account Number:</strong> 00000000<br>
+                  <strong>Amount:</strong> £12.50<br>
+                  <strong>Reference:</strong> INV-000000
+                </div>
+                <div class="dc-embed-footer">Use your Invoice ID as the payment reference</div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Paid confirmation -->
+      <div class="tutorial-step" data-tut="inv">
+        <div class="tutorial-desc"><strong>Step 3:</strong> Once payment is received and confirmed by staff, the invoice is marked as paid and you receive a confirmation DM.</div>
+        <div class="discord-mock">
+          <div class="dm-titlebar"><div class="dm-titlebar-dots"><div class="dm-dot dm-dot-r"></div><div class="dm-dot dm-dot-y"></div><div class="dm-dot dm-dot-g"></div></div><div class="dm-titlebar-name"><div class="dm-avatar av-bot">🤖</div>Kicks PAS Bot</div></div>
+          <div class="dm-body">
+            <div class="dm-msg"><div class="dm-msg-av av-bot">🤖</div><div class="dm-msg-inner"><div class="dm-msg-name">Kicks PAS Bot <span class="bot-tag">BOT</span></div>
+              <div class="dc-embed" style="border-color:#248046;">
+                <div class="dc-embed-title" style="color:#57f287;">✅ Payment Received — Thank You!</div>
+                <div class="dc-embed-desc">Your payment of <strong>£12.50</strong> for invoice <strong>INV-000000</strong> has been confirmed.<br><br>📦 <strong>Example Drop Item</strong> — marked as paid.<br><br>See you at the next drop! 🎉</div>
+                <div class="dc-embed-footer">Kicks ACO • PAS Tracker</div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tutorial-progress"><div class="tutorial-bar" id="tinv-bar" style="width:33.3%"></div></div>
     </div>
   </div>
 
-  <!-- ── COMMANDS ── -->
-  <div class="section" id="commands">
-    <div class="section-label"><span class="dot"></span> Commands</div>
-    <h2>📌 Bot Commands (DM only)</h2>
-    <div class="card">
-      <div class="cmd-row"><code>!csv</code> <span>Start the CSV submission flow</span></div>
-      <div class="cmd-row"><code>!submit</code> <span>Same as !csv</span></div>
-      <div class="cmd-row"><code>!guide</code> <span>Full overview of all formats</span></div>
-      <div class="cmd-row"><code>!guide hidden</code> <span>Hidden CSV fill-out guide</span></div>
-      <div class="cmd-row"><code>!guide cyber</code> <span>Cyber CSV fill-out guide</span></div>
-      <div class="cmd-row"><code>!guide stellar</code> <span>Stellar CSV fill-out guide</span></div>
-    </div>
+  <div class="callout co-err"><div class="callout-ico">🚨</div><p>Overdue invoices result in reminders, then access restrictions. Pay on time to keep your membership active.</p></div>
+</section>
 
-    <div class="callout callout-tip">
-      <span class="callout-icon">💡</span>
-      <span>All CSV management happens in the bot's DMs. DM <strong>@Kicks CSV Check</strong> and type <code>!csv</code> to get started. Good luck on your drops!</span>
-    </div>
+<!-- ═══════════════════════════════════════════
+     FAQ
+═══════════════════════════════════════════ -->
+<section class="section" id="faq">
+  <div class="section-head">
+    <div class="section-ico si-p">❓</div>
+    <div><div class="section-title">FAQ</div><div class="section-slug">// frequently-asked</div></div>
   </div>
+
+  <div class="faq" onclick="faq(this)"><div class="faq-q">Why did my CSV fail validation?<span class="faq-arr">▶</span></div><div class="faq-a"><div class="faq-a-inner">Most common causes: wrong country (e.g. "United Kingdom" instead of "GB" for Hidden/Stellar), wrong year format (4-digit YYYY for Hidden/Cyber, 2-digit YY for Stellar), month missing leading zero ("6" not "06"), wrong card type capitalisation ("VISA" not "Visa"). The bot tells you exactly which rows and columns to fix.</div></div></div>
+
+  <div class="faq" onclick="faq(this)"><div class="faq-q">I got "Missing CSV(s)" when I tried to Opt In. What do I do?<span class="faq-arr">▶</span></div><div class="faq-a"><div class="faq-a-inner">You need to upload a CSV to that specific slot first. DM the submission bot, click Manage my CSVs, pick the matching category and format, upload your CSV, then try Opt In again. The bot tells you exactly which slot is missing.</div></div></div>
+
+  <div class="faq" onclick="faq(this)"><div class="faq-q">What's the difference between Hidden, Stellar, and Cyber?<span class="faq-arr">▶</span></div><div class="faq-a"><div class="faq-a-inner">They're different bot software requiring different CSV layouts. Hidden: camelCase columns, country GB, year YYYY. Stellar: UPPER_CASE columns, country GB, year YY (2-digit!). Cyber: spaced columns, country "United Kingdom", year YYYY, phone local format only. The drop announcement always specifies which format is needed.</div></div></div>
+
+  <div class="faq" onclick="faq(this)"><div class="faq-q">Should I jig my CSV before uploading?<span class="faq-arr">▶</span></div><div class="faq-a"><div class="faq-a-inner">Staff will advise per drop. For high-demand or high-security drops (John Lewis, limited Pokémon), jigging is strongly recommended. When jigging, upload the jigged output file to your library — not the original. The jigged file has more rows than your original (source rows × jig count).</div></div></div>
+
+  <div class="faq" onclick="faq(this)"><div class="faq-q">Can I upload CSVs in server channels?<span class="faq-arr">▶</span></div><div class="faq-a"><div class="faq-a-inner">No. Any CSV uploaded in a server channel is automatically deleted and you receive a DM reminder. All uploads must go through DM with the submission bot — this protects your personal and card data.</div></div></div>
+
+  <div class="faq" onclick="faq(this)"><div class="faq-q">I uploaded a new CSV after opting in — will staff get the updated version?<span class="faq-arr">▶</span></div><div class="faq-a"><div class="faq-a-inner">Yes. The bot automatically replaces the old copy in the staff loading channel and pings staff with a "new CSV uploaded" notification. You don't need to opt out and back in.</div></div></div>
+
+  <div class="faq" onclick="faq(this)"><div class="faq-q">My jig session timed out. What do I do?<span class="faq-arr">▶</span></div><div class="faq-a"><div class="faq-a-inner">Sessions time out after 2 minutes of inactivity. Just run !jig again in DMs with the Jig Bot. Have your CSV ready before starting to avoid timing out mid-session.</div></div></div>
+
+  <div class="faq" onclick="faq(this)"><div class="faq-q">When do I pay my PAS invoice?<span class="faq-arr">▶</span></div><div class="faq-a"><div class="faq-a-inner">You only pay after a successful checkout. The invoice DM includes a payment deadline. Pay via bank transfer to the account shown in the invoice, using your invoice ID as the reference. Overdue invoices result in reminders followed by access restrictions.</div></div></div>
+
+  <div class="faq" onclick="faq(this)"><div class="faq-q">What is sameBillingAndShippingAddress / BILLING_SAME_AS_SHIPPING?<span class="faq-arr">▶</span></div><div class="faq-a"><div class="faq-a-inner">TRUE = bot uses your billing address as the shipping address too — only fill in billing fields. FALSE = fill in both billing AND shipping separately. For most residential addresses TRUE is correct. Use FALSE if your delivery address differs from your card's billing address.</div></div></div>
+
+  <div class="faq" onclick="faq(this)"><div class="faq-q">The bot says "No active drops" when I run !csv.<span class="faq-arr">▶</span></div><div class="faq-a"><div class="faq-a-inner">No drops are currently open for submissions. You can still DM the bot and upload/update CSVs in your library at any time — they'll be ready when the next drop opens. Watch the announcements channel for new drops.</div></div></div>
+
+</section>
 
 </main>
+</div>
 
-<footer class="site-footer">
-  Kicks ACO · CSV Validator v6
-</footer>
+<script>
+// ── TABS ──────────────────────────────────────────────
+function tab(group, id, btn) {
+  document.querySelectorAll(`#${group}-${btn.closest('.section').id?.split('-')[0] ?? ''} .tab-panel, .tab-panel`).forEach(p => {
+    if (p.id.startsWith(group + '-')) p.classList.remove('on');
+  });
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    if (b.closest('.tabs') === btn.closest('.tabs')) b.classList.remove('on');
+  });
+  document.getElementById(`${group}-${id}`).classList.add('on');
+  btn.classList.add('on');
+}
 
+// ── TUTORIALS ─────────────────────────────────────────
+const tutStates = {};
+
+function tutNav(key, dir) {
+  if (!tutStates[key]) tutStates[key] = 1;
+  const steps = document.querySelectorAll(`[data-tut="${key}"]`);
+  const total = steps.length;
+  tutStates[key] = Math.max(1, Math.min(total, tutStates[key] + dir));
+  const cur = tutStates[key];
+
+  steps.forEach((s, i) => s.classList.toggle('active', i + 1 === cur));
+
+  const prefix = key === 'upload' ? 'tup' : key === 'optin' ? 'top' : key === 'lic' ? 'tlic' : key === 'jig' ? 'tjig' : 'tinv';
+  document.getElementById(`${prefix}-step`).textContent = `${cur} / ${total}`;
+  document.getElementById(`${prefix}-prev`).disabled = cur === 1;
+  document.getElementById(`${prefix}-next`).disabled = cur === total;
+  document.getElementById(`${prefix}-bar`).style.width = `${(cur / total) * 100}%`;
+}
+
+// ── FAQ ───────────────────────────────────────────────
+function faq(el) {
+  const was = el.classList.contains('open');
+  document.querySelectorAll('.faq.open').forEach(f => f.classList.remove('open'));
+  if (!was) el.classList.add('open');
+}
+
+// ── SIDEBAR ───────────────────────────────────────────
+function toggleSB() {
+  document.getElementById('sb').classList.toggle('open');
+  document.getElementById('sbo').classList.toggle('open');
+}
+document.querySelectorAll('.sb-link').forEach(l => l.addEventListener('click', () => {
+  document.getElementById('sb').classList.remove('open');
+  document.getElementById('sbo').classList.remove('open');
+}));
+
+// ── SCROLL ANIMATIONS ──────────────────────────────────
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.06 });
+document.querySelectorAll('.section').forEach(s => io.observe(s));
+
+// ── ACTIVE NAV ────────────────────────────────────────
+const allSections = document.querySelectorAll('section[id]');
+const allLinks = document.querySelectorAll('.sb-link');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  allSections.forEach(s => { if (window.scrollY >= s.offsetTop - 130) cur = s.id; });
+  allLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + cur));
+}, { passive: true });
+
+// ── STAGGER HERO CHIPS ────────────────────────────────
+document.querySelectorAll('.chip').forEach((c, i) => {
+  c.style.animationDelay = `${0.28 + i * 0.06}s`;
+  c.style.animation = 'slideDown .6s var(--ease) both';
+});
+
+// ── BUTTON CLICK RIPPLE ───────────────────────────────
+document.querySelectorAll('.dc-btn:not(.dc-btn-disabled)').forEach(btn => {
+  btn.addEventListener('click', function(e) {
+    const r = document.createElement('span');
+    r.style.cssText = `position:absolute;border-radius:50%;background:rgba(255,255,255,.3);pointer-events:none;transform:scale(0);animation:ripple .5s ease;width:60px;height:60px;left:${e.offsetX - 30}px;top:${e.offsetY - 30}px;`;
+    this.appendChild(r);
+    setTimeout(() => r.remove(), 500);
+  });
+});
+
+const rippleCSS = document.createElement('style');
+rippleCSS.textContent = '@keyframes ripple{to{transform:scale(4);opacity:0}}';
+document.head.appendChild(rippleCSS);
+</script>
 </body>
 </html>
